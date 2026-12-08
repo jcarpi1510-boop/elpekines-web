@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es-CL">
 
 <head>
     <!-- Google Tag Manager -->
@@ -9,23 +9,25 @@
     'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
     })(window,document,'script','dataLayer','GTM-TX8CVLZT');</script>
     <!-- End Google Tag Manager -->
+
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>El Pekinés | Veterinaria Boutique & Peluquería Canina en Ñuñoa</title>
+    <title>El Pekinés | Veterinaria Boutique, Peluquería Canina & Pet Shop en Ñuñoa</title>
     <meta name="description"
-        content="Veterinaria El Pekinés en Ñuñoa. Servicios boutique de peluquería canina de lujo, consultas veterinarias y momentos especiales para tu mascota. Reserva tu hora hoy.">
-    
+        content="Veterinaria, Peluquería Canina Boutique y Pet Shop El Pekinés en Ñuñoa, Santiago. Todo para su salud, cuidado y bienestar. Reserva online con AgendaPro o compra en nuestro Pet Shop.">
+    <link rel="canonical" href="https://www.elpekines.cl/">
+
     <!-- Open Graph / Facebook -->
     <meta property="og:type" content="website">
-    <meta property="og:url" content="https://elpekines.cl/">
-    <meta property="og:title" content="El Pekinés | Veterinaria Boutique & Peluquería Canina en Ñuñoa">
-    <meta property="og:description" content="Servicios boutique de peluquería canina de lujo y consultas veterinarias en el corazón de Ñuñoa.">
-    <meta property="og:image" content="https://elpekines.cl/Logo.png">
+    <meta property="og:url" content="https://www.elpekines.cl/">
+    <meta property="og:title" content="El Pekinés | Veterinaria, Peluquería Canina & Pet Shop en Ñuñoa">
+    <meta property="og:description" content="Todo para su salud, cuidado y bienestar. Consultas veterinarias, peluquería canina boutique y Pet Shop en Ñuñoa.">
+    <meta property="og:image" content="https://www.elpekines.cl/Logo.png">
 
     <!-- Twitter -->
-    <meta property="twitter:card" content="summary_large_image">
-    <meta property="twitter:title" content="El Pekinés | Veterinaria Boutique & Peluquería Canina">
-    <meta property="twitter:description" content="Cuidamos a tu mejor amigo con estilo boutique en Ñuñoa.">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="El Pekinés | Veterinaria, Peluquería Canina & Pet Shop">
+    <meta name="twitter:description" content="Todo para su salud, cuidado y bienestar en el corazón de Ñuñoa.">
 
     <!-- Structured Data for Local SEO -->
     <script type="application/ld+json">
@@ -33,12 +35,12 @@
       "@context": "https://schema.org",
       "@type": "VeterinaryCare",
       "name": "Veterinaria El Pekinés",
-      "image": "https://elpekines.cl/Logo.png",
+      "image": "https://www.elpekines.cl/Logo.png",
       "address": {
         "@type": "PostalAddress",
         "streetAddress": "Los Jardines 22 Local 10",
         "addressLocality": "Ñuñoa",
-        "addressRegion": "Santiago",
+        "addressRegion": "Región Metropolitana",
         "addressCountry": "CL"
       },
       "geo": {
@@ -46,32 +48,32 @@
         "latitude": -33.4542,
         "longitude": -70.5972
       },
-      "url": "https://elpekines.cl",
+      "url": "https://www.elpekines.cl",
       "telephone": "+56976018029",
+      "priceRange": "$$",
       "openingHoursSpecification": [
         {
           "@type": "OpeningHoursSpecification",
-          "dayOfWeek": [
-            "Tuesday",
-            "Wednesday",
-            "Thursday",
-            "Friday"
-          ],
+          "dayOfWeek": ["Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
           "opens": "10:00",
-          "closes": "19:00"
+          "closes": "20:00"
+        },
+        {
+          "@type": "OpeningHoursSpecification",
+          "dayOfWeek": ["Sunday"],
+          "opens": "10:00",
+          "closes": "17:30"
         }
       ]
     }
     </script>
 
+    <!-- Fonts & Icons -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link
-        href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Montserrat:wght@300;400;500;600;700&display=swap"
-        rel="stylesheet">
-    <link rel="stylesheet" href="styles/style.css">
-    <!-- Font Awesome for Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="styles/design-system.css?v=1.0">
 
     <!-- Google tag (gtag.js) -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=AW-17983970516"></script>
@@ -79,7 +81,6 @@
         window.dataLayer = window.dataLayer || [];
         function gtag() { dataLayer.push(arguments); }
         gtag('js', new Date());
-
         gtag('config', 'AW-17983970516');
     </script>
 </head>
@@ -90,307 +91,497 @@
     height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <!-- End Google Tag Manager (noscript) -->
 
-    <!-- Top Contact Bar -->
-    <div class="top-bar">
-        <div class="container top-bar-container">
-            <div class="top-info">
-                <span>📍 Los Jardines 22 Local 10, Ñuñoa</span>
-                <a href="tel:+56976018029" class="phone">+56 9 7601 8029</a>
+    <!-- Barra de Avisos Administrable -->
+    <div class="announcement-bar" role="region" aria-label="Avisos importantes">
+        <div class="container announcement-inner">
+            <div class="announcement-msg">
+                <span class="announcement-badge">Ñuñoa</span>
+                <span id="announcementText">Atención con agenda previa y cupos limitados · Retiro en local Los Jardines 22 Local 10</span>
+            </div>
+            <div class="announcement-meta">
+                <span><i class="fa-solid fa-location-dot"></i> Los Jardines 22 Local 10, Ñuñoa</span>
+                <a href="tel:+56976018029"><i class="fa-solid fa-phone"></i> +56 9 7601 8029</a>
             </div>
         </div>
     </div>
 
-    <!-- Header -->
-    <header class="header">
-        <div class="container header-container">
-            <a href="#inicio" class="logo">
-                <img src="Logo.png" alt="El Pekines Logo" class="nav-logo-img">
-                <div class="titles">
-                    <h1>
-                        <span class="gold-title">Veterinaria</span>
-                        <span class="ink-title">El Pekines</span>
-                    </h1>
-                    <div class="subtitle">PELUQUERÍA • CANINA</div>
+    <!-- Encabezado Comercial -->
+    <header class="site-header">
+        <div class="container">
+            <div class="header-top-row">
+                <div style="display:flex; align-items:center; gap:10px;">
+                    <button type="button" class="mobile-menu-btn" data-open-mobile-menu aria-label="Abrir menú de navegación">
+                        <i class="fa-solid fa-bars"></i>
+                    </button>
+                    <a href="#inicio" class="brand-logo" aria-label="Inicio El Pekinés">
+                        <img src="Logo.png" alt="Logo Veterinaria El Pekinés">
+                        <div class="brand-wordmark">
+                            <span class="brand-title"><span>Veterinaria</span> El Pekinés</span>
+                            <span class="brand-tagline">Clínica · Peluquería · Pet Shop</span>
+                        </div>
+                    </a>
                 </div>
-            </a>
-            <nav class="nav">
-                <ul class="nav-list">
-                    <li><a href="#inicio" class="nav-link">Inicio</a></li>
-                    <li><a href="#servicios" class="nav-link">Servicios</a></li>
-                    <li><a href="#nosotros" class="nav-link">Nosotros</a></li>
-                    <li><a href="#contacto" class="nav-link">Contacto</a></li>
-                </ul>
-            </nav>
-            <div class="header-actions">
-                <a href="https://veterinariadeelpekineschile.site.agendapro.com/cl/sucursal/469819" target="_blank"
-                    class="btn btn-gold btn-sm shine-effect">Precios</a>
-                <a href="https://veterinariadeelpekineschile.site.agendapro.com/cl" target="_blank"
-                    class="btn btn-gold btn-sm shine-effect">Agendar Hora</a>
-            </div>
-            <button class="menu-toggle" aria-label="Abrir menú">
-                <i class="fa-solid fa-bars"></i>
-            </button>
-        </div>
-    </header>
 
-    <!-- Mobile Menu Overlay -->
-    <div class="mobile-menu">
-        <button class="close-menu" aria-label="Cerrar menú">&times;</button>
-        <ul class="mobile-nav-list">
-            <li><a href="#inicio" class="mobile-nav-link">Inicio</a></li>
-            <li><a href="#servicios" class="mobile-nav-link">Servicios</a></li>
-            <li><a href="#nosotros" class="mobile-nav-link">Nosotros</a></li>
-            <li><a href="#contacto" class="mobile-nav-link">Contacto</a></li>
-            <li><a href="https://veterinariadeelpekineschile.site.agendapro.com/cl/sucursal/469819" target="_blank"
-                    class="btn btn-gold shine-effect">Precios</a></li>
-            <li><a href="https://veterinariadeelpekineschile.site.agendapro.com/cl" target="_blank"
-                    class="btn btn-gold shine-effect">Reservar Hora</a></li>
-        </ul>
-    </div>
+                <!-- Buscador de productos -->
+                <form class="header-search" data-search-form role="search" aria-label="Buscar productos del Pet Shop">
+                    <label for="headerSearchInput" class="sr-only">Buscar productos</label>
+                    <input id="headerSearchInput" type="search" placeholder="Buscar alimentos, snacks, accesorios, placas..." autocomplete="off">
+                    <button type="submit" aria-label="Buscar">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                    </button>
+                </form>
 
-    <!-- Hero Section Premium Split-Screen -->
-    <section id="inicio" class="hero-premium">
-        <div class="hero-visual" id="heroVideoContainer">
-            <!-- El video se cargará dinámicamente desde main.js vía PocketBase -->
-            <div class="hero-fallback">
-                <img src="Logo.png" class="main-logo-hero" alt="Logo">
-            </div>
-        </div>
-        <div class="hero-content">
-            <!-- Background Watermark Video -->
-            <div class="hero-watermark-video">
-                <video autoplay muted loop playsinline>
-                    <source src="71fffa54-b675-4004-a23e-a484eeb89360 (1).mp4" type="video/mp4">
-                </video>
-            </div>
-
-            <div class="hero-text-block">
-                <img src="Logo.png" class="hero-mini-logo" alt="Logo Mini">
-                <h2 class="hero-title">Tu mascota merece lo mejor</h2>
-                <p class="hero-subtitle">Peluquería canina premium y cuidado profesional con amor</p>
-                <div class="hero-buttons">
-                    <a href="https://veterinariadeelpekineschile.site.agendapro.com/cl" target="_blank"
-                        class="btn btn-gold btn-mega shine-effect">
-                        <i class="fa-solid fa-calendar-check" style="margin-right: 12px;"></i>RESERVA ONLINE FÁCIL
+                <!-- Acciones: Cuenta, Carrito, Agendar Hora -->
+                <div class="header-actions">
+                    <a href="/admin" class="icon-btn hide-mobile" title="Acceso administración / cuenta">
+                        <i class="fa-regular fa-user"></i>
+                        <span>Cuenta</span>
+                    </a>
+                    <button type="button" class="icon-btn" data-open-cart aria-label="Abrir carrito de compras">
+                        <i class="fa-solid fa-bag-shopping"></i>
+                        <span class="hide-mobile">Carrito</span>
+                        <span class="cart-badge" data-cart-count>0</span>
+                    </button>
+                    <a href="https://veterinariadeelpekineschile.site.agendapro.com/cl/sucursal/469819" target="_blank" rel="noopener" class="btn btn-gold btn-sm">
+                        <i class="fa-solid fa-calendar-check"></i>
+                        <span>Agendar hora</span>
                     </a>
                 </div>
             </div>
         </div>
-    </section>
-    <!-- Premium Gallery Section -->
-    <section class="section gallery-home animate-on-scroll">
-        <div class="gallery-preview-container">
-            <h3 class="gallery-title">Galería</h3>
-            <div id="dogGallery" class="gallery-grid">
-                <!-- Skeleton loader / Placeholder cards for initial premium feel -->
-                <div class="gallery-skeleton"></div>
-                <div class="gallery-skeleton"></div>
-                <div class="gallery-skeleton"></div>
-                <div class="gallery-skeleton"></div>
-                <div class="gallery-skeleton"></div>
-                <div class="gallery-skeleton"></div>
-                <div class="gallery-skeleton"></div>
-            </div>
-        </div>
-    </section>
 
-    <!-- Services Section -->
-    <section id="servicios" class="section services animate-on-scroll">
-        <div class="container">
-            <div class="section-header">
-                <span class="section-subtitle">Lo mejor para ellos</span>
-                <h2 class="section-title">Nuestros Servicios</h2>
-                <p class="section-desc">Cuidando a tus Mascotas con Amor</p>
+        <!-- Menú Principal de 8 Secciones -->
+        <nav class="main-nav-bar" aria-label="Navegación principal">
+            <div class="container">
+                <ul class="main-nav-list">
+                    <li><a href="#inicio" class="main-nav-link active">Inicio</a></li>
+                    <li><a href="#areas-servicios" class="main-nav-link">Veterinaria</a></li>
+                    <li><a href="#areas-servicios" class="main-nav-link">Peluquería Canina</a></li>
+                    <li><a href="#petshop" class="main-nav-link">Pet Shop</a></li>
+                    <li><a href="#placas" class="main-nav-link">Placas Personalizadas</a></li>
+                    <li><a href="#vitrina-petshop" class="main-nav-link highlight-offer"><i class="fa-solid fa-tag"></i> Ofertas</a></li>
+                    <li><a href="#nosotros" class="main-nav-link">Nosotros</a></li>
+                    <li><a href="#contacto" class="main-nav-link">Contacto</a></li>
+                </ul>
             </div>
-            <div id="servicesContainer" class="services-grid-premium">
-                <!-- Data will be loaded from Supabase -->
-                <div class="service-skeleton"></div>
-                <div class="service-skeleton"></div>
-                <div class="service-skeleton"></div>
+        </nav>
+    </header>
+
+    <!-- Menú Móvil Desplegable -->
+    <div id="mobileDrawer" class="mobile-drawer" aria-hidden="true">
+        <div class="drawer-backdrop" data-close-mobile-menu></div>
+        <aside class="mobile-drawer-panel" aria-label="Menú móvil">
+            <div class="drawer-header">
+                <strong>Menú El Pekinés</strong>
+                <button type="button" class="drawer-close" data-close-mobile-menu aria-label="Cerrar menú">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
             </div>
-        </div>
-    </section>
-
-    <!-- Staff Section (Sobre Nosotros) -->
-    <section id="nosotros" class="section staff-section animate-on-scroll">
-        <div class="container">
-            <div class="section-header">
-                <span class="section-subtitle">Personal calificado</span>
-                <h2 class="section-title">Sobre Nosotros</h2>
-                <p class="section-desc">Cuidando a tus Mascotas con Amor</p>
+            <form class="header-search" style="display:block;" data-search-form role="search">
+                <input type="search" placeholder="Buscar productos..." aria-label="Buscar productos">
+                <button type="submit" aria-label="Buscar"><i class="fa-solid fa-magnifying-glass"></i></button>
+            </form>
+            <ul class="mobile-nav-links">
+                <li><a href="#inicio" data-close-mobile-menu>Inicio <i class="fa-solid fa-chevron-right"></i></a></li>
+                <li><a href="#areas-servicios" data-close-mobile-menu>Veterinaria <i class="fa-solid fa-chevron-right"></i></a></li>
+                <li><a href="#areas-servicios" data-close-mobile-menu>Peluquería Canina <i class="fa-solid fa-chevron-right"></i></a></li>
+                <li><a href="#petshop" data-close-mobile-menu>Pet Shop <i class="fa-solid fa-chevron-right"></i></a></li>
+                <li><a href="#placas" data-close-mobile-menu>Placas Personalizadas <i class="fa-solid fa-chevron-right"></i></a></li>
+                <li><a href="#vitrina-petshop" data-close-mobile-menu>Ofertas <i class="fa-solid fa-chevron-right"></i></a></li>
+                <li><a href="#nosotros" data-close-mobile-menu>Nosotros <i class="fa-solid fa-chevron-right"></i></a></li>
+                <li><a href="#contacto" data-close-mobile-menu>Contacto <i class="fa-solid fa-chevron-right"></i></a></li>
+                <li><a href="/admin">Cuenta / Admin <i class="fa-regular fa-user"></i></a></li>
+            </ul>
+            <div style="margin-top:auto; display:flex; flex-direction:column; gap:10px;">
+                <a href="https://veterinariadeelpekineschile.site.agendapro.com/cl/sucursal/469819" target="_blank" rel="noopener" class="btn btn-gold">
+                    <i class="fa-solid fa-calendar-check"></i> Agendar hora en AgendaPro
+                </a>
             </div>
-            <div class="staff-content-wrapper">
-                <div class="staff-text">
-                    <p>En El Pekinés nos especializamos en medicina preventiva y peluquería canina, ofreciendo una
-                        atención cercana, profesional y dedicada al bienestar de cada mascota.</p>
+        </aside>
+    </div>
 
-                    <p>Nuestro compromiso es brindar una experiencia tranquila, segura y llena de cariño para cada
-                        peludito que nos visita.</p>
+    <!-- Drawer del Carrito Persistente -->
+    <div id="cartDrawer" class="cart-drawer" aria-hidden="true">
+        <div class="drawer-backdrop" data-close-cart></div>
+        <aside class="cart-drawer-panel" aria-label="Carrito de compras">
+            <div class="cart-drawer-header">
+                <h3><i class="fa-solid fa-bag-shopping" style="color: var(--brand-gold); margin-right:8px;"></i> Tu Carrito</h3>
+                <button type="button" class="drawer-close" data-close-cart aria-label="Cerrar carrito">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div id="cartDrawerBody" class="cart-drawer-body"></div>
+            <div class="cart-drawer-footer">
+                <div class="cart-summary-row">
+                    <span>Subtotal (CLP)</span>
+                    <span id="cartDrawerSubtotal">$0</span>
+                </div>
+                <p style="font-size:0.76rem; color: var(--text-muted); margin-bottom:14px;">
+                    Despacho por comuna o retiro en Los Jardines 22 Local 10 calculado al finalizar.
+                </p>
+                <a id="cartCheckoutBtn" href="#petshop" data-close-cart class="btn btn-primary" style="width:100%;">
+                    Finalizar compra
+                </a>
+            </div>
+        </aside>
+    </div>
 
-                    <div class="about-moments">
-                        <h3 class="gallery-title" style="margin-top: 40px; margin-bottom: 25px;">Momentos en El Pekinés
-                        </h3>
-                        <div id="aboutVideosContainer" class="about-videos-grid">
-                            <!-- Los videos se cargarán dinámicamente desde main.js -->
-                            <div class="video-skeleton"></div>
-                            <div class="video-skeleton"></div>
-                            <div class="video-skeleton"></div>
+    <main>
+        <!-- HERO PRINCIPAL ADMINISTRABLE CON 3 CTAs -->
+        <section id="inicio" class="hero-boutique">
+            <div class="container hero-grid">
+                <div>
+                    <span class="hero-eyebrow">
+                        <i class="fa-solid fa-paw"></i> Veterinaria Boutique en Ñuñoa, Santiago
+                    </span>
+                    <h1 class="hero-headline">
+                        Todo para su <span class="accent-gold">salud, cuidado</span> y bienestar
+                    </h1>
+                    <p class="hero-lead">
+                        Medicina veterinaria preventiva, peluquería canina de trato respetuoso y Pet Shop seleccionado en un solo lugar. Atención con agenda previa y cupos limitados.
+                    </p>
+                    <div class="hero-cta-group">
+                        <a href="https://veterinariadeelpekineschile.site.agendapro.com/cl/sucursal/469819" target="_blank" rel="noopener" class="btn btn-primary btn-lg">
+                            <i class="fa-solid fa-stethoscope"></i> Agendar consulta
+                        </a>
+                        <a href="https://veterinariadeelpekineschile.site.agendapro.com/cl/sucursal/469819" target="_blank" rel="noopener" class="btn btn-gold btn-lg">
+                            <i class="fa-solid fa-scissors"></i> Reservar peluquería
+                        </a>
+                        <a href="#petshop" class="btn btn-outline btn-lg">
+                            <i class="fa-solid fa-bag-shopping"></i> Comprar online
+                        </a>
+                    </div>
+                    <div class="hero-trust-strip">
+                        <span><i class="fa-solid fa-shield-heart"></i> Reservas oficiales vía AgendaPro</span>
+                        <span><i class="fa-solid fa-store"></i> Retiro en local Ñuñoa</span>
+                        <span><i class="fa-solid fa-clock"></i> Mar–Sáb 10:00–20:00 · Dom hasta 17:30</span>
+                    </div>
+                </div>
+
+                <div class="hero-media-frame">
+                    <div id="heroVideoContainer" style="width:100%; height:100%;">
+                        <video autoplay muted loop playsinline poster="El Pekines.jpeg">
+                            <source src="71fffa54-b675-4004-a23e-a484eeb89360 (1).mp4" type="video/mp4">
+                        </video>
+                    </div>
+                    <div class="hero-media-badge">
+                        <div>
+                            <strong>Veterinaria El Pekinés</strong>
+                            <small>Los Jardines 22 Local 10 · Ñuñoa</small>
+                        </div>
+                        <a href="https://veterinariadeelpekineschile.site.agendapro.com/cl/sucursal/469819" target="_blank" rel="noopener" class="btn btn-aqua btn-sm">
+                            Ver horas
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ACCESOS VISUALES A LAS 3 ÁREAS PRINCIPALES -->
+        <section id="areas-servicios" class="section-pad">
+            <div class="container">
+                <div class="section-head reveal">
+                    <span class="section-kicker">Nuestras 3 Áreas</span>
+                    <h2 class="section-title">Cuidado integral en un solo lugar</h2>
+                    <p class="section-subtitle">Elige el servicio que necesita tu mascota o explora nuestro Pet Shop con respaldo veterinario.</p>
+                </div>
+
+                <div class="areas-grid">
+                    <!-- Área 1: Veterinaria -->
+                    <article class="area-card reveal">
+                        <div class="area-card-media">
+                            <span class="area-pill">Clínica Veterinaria</span>
+                            <img src="Foto Veterinaria.jpeg" alt="Consultas veterinarias en El Pekinés Ñuñoa" loading="lazy">
+                        </div>
+                        <div class="area-card-body">
+                            <h3>Veterinaria</h3>
+                            <p>Consultas y controles, medicina preventiva, vacunación canina y felina, desparasitación, microchip, certificados y evaluación clínica cercana.</p>
+                            <div class="area-card-actions">
+                                <a href="https://veterinariadeelpekineschile.site.agendapro.com/cl/sucursal/469819" target="_blank" rel="noopener" class="btn btn-primary btn-sm">
+                                    Agendar consulta
+                                </a>
+                            </div>
+                        </div>
+                    </article>
+
+                    <!-- Área 2: Peluquería Canina -->
+                    <article class="area-card reveal">
+                        <div class="area-card-media">
+                            <span class="area-pill">Cupos Limitados</span>
+                            <img src="Peluqueria Pekines.png" alt="Peluquería canina boutique El Pekinés" loading="lazy">
+                        </div>
+                        <div class="area-card-body">
+                            <h3>Peluquería Canina</h3>
+                            <p>Baño y corte estético, baño y deslanado de doble capa, y baño y deslanado de una capa sin corte. Trato tranquilo y profesional con reserva previa.</p>
+                            <div class="area-card-actions">
+                                <a href="https://veterinariadeelpekineschile.site.agendapro.com/cl/sucursal/469819" target="_blank" rel="noopener" class="btn btn-gold btn-sm">
+                                    Reservar peluquería
+                                </a>
+                            </div>
+                        </div>
+                    </article>
+
+                    <!-- Área 3: Pet Shop Online -->
+                    <article class="area-card reveal">
+                        <div class="area-card-media">
+                            <span class="area-pill">Tienda Física & Online</span>
+                            <img src="El Pekines.jpeg" alt="Pet Shop El Pekinés en Ñuñoa" loading="lazy">
+                        </div>
+                        <div class="area-card-body">
+                            <h3>Pet Shop</h3>
+                            <p>Alimentos secos y húmedos, snacks, higiene, suplementos, juguetes, accesorios, vestuario y placas grabadas con retiro en local o despacho.</p>
+                            <div class="area-card-actions">
+                                <a href="#petshop" class="btn btn-aqua btn-sm">
+                                    Explorar tienda
+                                </a>
+                            </div>
+                        </div>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- CATEGORÍAS DE TIENDA -->
+        <section id="petshop" class="section-pad section-soft">
+            <div class="container">
+                <div class="section-head reveal">
+                    <span class="section-kicker">Pet Shop El Pekinés</span>
+                    <h2 class="section-title">Explora por categoría</h2>
+                    <p class="section-subtitle">Selección pensada para perros y gatos, con foco en nutrición, higiene y bienestar diario.</p>
+                </div>
+
+                <div class="categories-grid reveal">
+                    <a href="#vitrina-petshop" class="category-tile">
+                        <div class="category-icon"><i class="fa-solid fa-bowl-food"></i></div>
+                        <span>Alimentos</span>
+                    </a>
+                    <a href="#vitrina-petshop" class="category-tile">
+                        <div class="category-icon"><i class="fa-solid fa-bone"></i></div>
+                        <span>Snacks</span>
+                    </a>
+                    <a href="#vitrina-petshop" class="category-tile">
+                        <div class="category-icon"><i class="fa-solid fa-soap"></i></div>
+                        <span>Higiene</span>
+                    </a>
+                    <a href="#vitrina-petshop" class="category-tile">
+                        <div class="category-icon"><i class="fa-solid fa-pills"></i></div>
+                        <span>Suplementos</span>
+                    </a>
+                    <a href="#vitrina-petshop" class="category-tile">
+                        <div class="category-icon"><i class="fa-solid fa-baseball"></i></div>
+                        <span>Juguetes</span>
+                    </a>
+                    <a href="#vitrina-petshop" class="category-tile">
+                        <div class="category-icon"><i class="fa-solid fa-leash fa-dog"></i></div>
+                        <span>Collares y Arneses</span>
+                    </a>
+                    <a href="#placas" class="category-tile">
+                        <div class="category-icon"><i class="fa-solid fa-id-badge"></i></div>
+                        <span>Placas Grabadas</span>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- VITRINA DINÁMICA (DESTACADOS, NOVEDADES, OFERTAS, RECOMENDADOS VET) -->
+        <section id="vitrina-petshop" class="section-pad">
+            <div class="container">
+                <div class="section-head reveal">
+                    <span class="section-kicker">Tienda Online</span>
+                    <h2 class="section-title">Selección del Pet Shop</h2>
+                    <p class="section-subtitle">Solo productos con stock real y precios verificados en pesos chilenos (CLP).</p>
+                </div>
+
+                <div class="showcase-tabs" role="tablist" aria-label="Filtros de vitrina">
+                    <button type="button" class="showcase-tab active" data-showcase-tab="featured" role="tab">Destacados</button>
+                    <button type="button" class="showcase-tab" data-showcase-tab="new" role="tab">Novedades</button>
+                    <button type="button" class="showcase-tab" data-showcase-tab="offers" role="tab">Ofertas</button>
+                    <button type="button" class="showcase-tab" data-showcase-tab="vet" role="tab">Recomendados por la Veterinaria</button>
+                </div>
+
+                <div id="homeProductsGrid" class="products-grid"></div>
+            </div>
+        </section>
+
+        <!-- PLACAS PERSONALIZADAS -->
+        <section id="placas" class="section-pad section-pink-tint">
+            <div class="container">
+                <div class="placas-feature reveal">
+                    <div>
+                        <span class="section-kicker" style="color: var(--brand-gold-hi);">Identificación Segura</span>
+                        <h2>Placas Personalizadas con Grabado</h2>
+                        <p>Personaliza la placa de tu mascota eligiendo modelo, color, tipografía, icono, nombre y teléfono(s) de contacto. Grabado preciso y duradero para que siempre vuelva segura a casa.</p>
+                        <div style="display:flex; gap:12px; flex-wrap:wrap;">
+                            <a href="https://wa.me/56976018029?text=Hola%20El%20Pekin%C3%A9s!%20Quiero%20cotizar%20una%20placa%20personalizada%20para%20mi%20mascota." target="_blank" rel="noopener" class="btn btn-gold">
+                                <i class="fa-solid fa-wand-magic-sparkles"></i> Cotizar mi placa por WhatsApp
+                            </a>
                         </div>
                     </div>
-
-                    <a href="#contacto" class="btn btn-gold shine-effect" style="margin-top: 30px;">Saber más sobre
-                        Nosotros <i class="fa-solid fa-chevron-right"></i></a>
+                    <div class="placas-preview-card">
+                        <svg viewBox="0 0 260 150" width="240" height="140" style="margin:0 auto 12px;" role="img" aria-label="Vista previa referencial de placa grabada">
+                            <defs>
+                                <linearGradient id="goldTag" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#E6D2A2"/>
+                                    <stop offset="100%" stop-color="#C8A86A"/>
+                                </linearGradient>
+                            </defs>
+                            <circle cx="130" cy="24" r="10" fill="none" stroke="#E6D2A2" stroke-width="4"/>
+                            <rect x="35" y="34" width="190" height="96" rx="48" fill="url(#goldTag)" stroke="#4A3420" stroke-width="2"/>
+                            <text x="130" y="76" text-anchor="middle" fill="#1F3B3A" font-family="Playfair Display, serif" font-size="24" font-weight="700">TU MASCOTA</text>
+                            <text x="130" y="102" text-anchor="middle" fill="#1F3B3A" font-family="Montserrat, sans-serif" font-size="12" font-weight="600">+56 9 XXXX XXXX</text>
+                        </svg>
+                        <small style="color: rgba(255,255,255,0.82); display:block;">Configurador interactivo en línea en la siguiente etapa</small>
+                    </div>
                 </div>
             </div>
-        </div>
-    </section>
+        </section>
 
-
-
-    <!-- Agenda CTA Section -->
-    <section class="section agenda-cta">
-        <div class="container">
-            <div class="agenda-box">
-                <h2>¿Listo para visitarnos?</h2>
-                <p>Agenda tu hora en segundos a través de nuestra plataforma online.</p>
-                <a href="https://veterinariadeelpekineschile.site.agendapro.com/cl" target="_blank"
-                    class="btn btn-gold btn-lg shine-effect">Reservar
-                    Ahora en AgendaPro</a>
-            </div>
-        </div>
-    </section>
-
-    <!-- Contact & Footer -->
-    <footer id="contacto" class="footer">
-        <div class="container footer-grid">
-            <div class="footer-info">
-                <a href="#" class="logo footer-logo">
-                    <img src="Logo.png" alt="Logo El Pekines" class="nav-logo-img"> Veterinaria El Pekines
-                </a>
-                <p>Cuidado profesional para tu mascota en Chile.</p>
-                <div class="social-links">
-                    <a href="https://www.instagram.com/elpekines.cl?igsh=a2JvbXBqeDhqazdo&utm_source=qr" target="_blank"
-                        class="instagram-footer"><i class="fa-brands fa-instagram"></i></a>
-                    <a href="https://wa.me/56976018029" target="_blank" class="whatsapp-footer"><i
-                            class="fa-brands fa-whatsapp"></i></a>
-                </div>
-            </div>
-            <div class="footer-contact">
-                <h3>Contacto</h3>
-                <ul>
-                    <li><i class="fa-solid fa-phone"></i> <a href="tel:+56976018029">+56 9 7601 8029</a></li>
-                    <li><i class="fa-solid fa-envelope"></i> <a
-                            href="mailto:elpekineschile@gmail.com">elpekineschile@gmail.com</a></li>
-                    <li><i class="fa-solid fa-location-dot"></i> Los Jardines 22 Local 10, Santiago, Santiago, Chile
-                    </li>
-                </ul>
-            </div>
-            <div class="footer-hours">
-                <h3>Horario</h3>
-                <ul>
-                    <li>Lunes: Cerrado</li>
-                    <li>Martes a Viernes: 10:00 a.m a 20:00 p.m</li>
-                    <li>Sábado: 10:00 am a 20:00 p.m</li>
-                    <li>Domingo: 10:00 am a 5:30 pm</li>
-                </ul>
-            </div>
-            <div class="footer-map">
-                <!-- Google Maps Embed Placeholder -->
-                <iframe
-                    src="https://maps.google.com/maps?q=Los+Jardines+22%2C+%C3%91u%C3%B1oa&t=&z=15&ie=UTF8&iwloc=&output=embed"
-                    width="100%" height="250" style="border:0;" allowfullscreen="" loading="lazy"></iframe>
-            </div>
-        </div>
-        <div class="footer-bottom">
+        <!-- GALERÍA DINÁMICA (POCKETBASE) -->
+        <section id="gallerySection" class="section-pad">
             <div class="container">
-                <p>&copy; 2026 ElPekines. Todos los derechos reservados.</p>
+                <div class="section-head reveal">
+                    <span class="section-kicker">Clientes Felices</span>
+                    <h2 class="section-title">Galería El Pekinés</h2>
+                    <p class="section-subtitle">Algunos de los peluditos que nos visitan en Ñuñoa.</p>
+                </div>
+                <div id="dogGallery" class="gallery-grid-modern"></div>
+            </div>
+        </section>
+
+        <!-- SOBRE NOSOTROS & MOMENTOS (POCKETBASE) -->
+        <section id="nosotros" class="section-pad section-soft">
+            <div class="container">
+                <div class="section-head reveal">
+                    <span class="section-kicker">Personal Calificado</span>
+                    <h2 class="section-title">Sobre Nosotros</h2>
+                    <p class="section-subtitle">En El Pekinés nos especializamos en medicina preventiva, peluquería canina y asesoría de Pet Shop, ofreciendo una atención cercana, tranquila, segura y llena de cariño para cada mascota que nos visita.</p>
+                </div>
+                <div id="momentsSection">
+                    <div id="aboutVideosContainer" class="videos-grid-modern"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- VENTAJAS DE COMPRA Y ATENCIÓN -->
+        <section class="section-pad">
+            <div class="container">
+                <div class="benefits-grid reveal">
+                    <div class="benefit-card">
+                        <i class="fa-solid fa-user-doctor"></i>
+                        <h3>Respaldo Veterinario</h3>
+                        <p>Asesoría profesional para elegir el alimento, cuidado y servicio adecuado.</p>
+                    </div>
+                    <div class="benefit-card">
+                        <i class="fa-solid fa-calendar-check"></i>
+                        <h3>Reserva Fácil en AgendaPro</h3>
+                        <p>Agenda consultas y peluquería online en segundos con confirmación directa.</p>
+                    </div>
+                    <div class="benefit-card">
+                        <i class="fa-solid fa-store"></i>
+                        <h3>Retiro en Local Ñuñoa</h3>
+                        <p>Retira tus compras en Los Jardines 22 Local 10 o coordina despacho por comuna.</p>
+                    </div>
+                    <div class="benefit-card">
+                        <i class="fa-solid fa-heart"></i>
+                        <h3>Trato Boutique</h3>
+                        <p>Cupos limitados y ambiente tranquilo para reducir el estrés de tu mascota.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- FOOTER & CONTACTO -->
+    <footer id="contacto" class="site-footer">
+        <div class="container">
+            <div class="footer-grid">
+                <div>
+                    <a href="#inicio" class="brand-logo" style="margin-bottom:14px;">
+                        <img src="Logo.png" alt="Logo El Pekinés">
+                        <div class="brand-wordmark">
+                            <span class="brand-title" style="color:#fff;"><span>Veterinaria</span> El Pekinés</span>
+                            <span class="brand-tagline" style="color:rgba(255,255,255,0.7);">Ñuñoa · Santiago, Chile</span>
+                        </div>
+                    </a>
+                    <p style="font-size:0.88rem;">Clínica veterinaria, peluquería canina boutique y Pet Shop con enfoque en bienestar integral.</p>
+                    <div class="footer-social">
+                        <a href="https://www.instagram.com/elpekines.cl?igsh=a2JvbXBqeDhqazdo&utm_source=qr" target="_blank" rel="noopener" aria-label="Instagram El Pekinés">
+                            <i class="fa-brands fa-instagram"></i>
+                        </a>
+                        <a href="https://wa.me/56976018029" target="_blank" rel="noopener" aria-label="WhatsApp El Pekinés">
+                            <i class="fa-brands fa-whatsapp"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <div>
+                    <h3>Contacto</h3>
+                    <ul class="footer-links">
+                        <li><i class="fa-solid fa-phone"></i> <a href="tel:+56976018029">+56 9 7601 8029</a></li>
+                        <li><i class="fa-solid fa-envelope"></i> <a href="mailto:elpekineschile@gmail.com">elpekineschile@gmail.com</a></li>
+                        <li><i class="fa-solid fa-location-dot"></i> Los Jardines 22 Local 10, Ñuñoa, Santiago</li>
+                        <li><i class="fa-solid fa-calendar-check"></i> <a href="https://veterinariadeelpekineschile.site.agendapro.com/cl/sucursal/469819" target="_blank" rel="noopener">Reservar en AgendaPro</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h3>Horarios</h3>
+                    <ul class="footer-links">
+                        <li>Lunes: Cerrado</li>
+                        <li>Martes a Viernes: 10:00 a 20:00 hrs</li>
+                        <li>Sábado: 10:00 a 20:00 hrs</li>
+                        <li>Domingo: 10:00 a 17:30 hrs</li>
+                    </ul>
+                </div>
+
+                <div class="footer-map">
+                    <h3>Ubicación</h3>
+                    <iframe
+                        title="Mapa Veterinaria El Pekinés Ñuñoa"
+                        src="https://maps.google.com/maps?q=Los+Jardines+22%2C+%C3%91u%C3%B1oa&t=&z=15&ie=UTF8&iwloc=&output=embed"
+                        loading="lazy" allowfullscreen></iframe>
+                </div>
+            </div>
+
+            <div class="footer-bottom">
+                <p>&copy; 2026 Veterinaria El Pekinés · Ñuñoa, Chile. Todos los derechos reservados.</p>
+                <p>Precios en CLP · Horario America/Santiago</p>
             </div>
         </div>
     </footer>
 
-    <!-- Original Social Floating Buttons - Hidden to use new widget -->
-    <!--
-    <a href="https://www.instagram.com/elpekines.cl?igsh=a2JvbXBqeDhqazdo&utm_source=qr" target="_blank"
-        class="social-float instagram-float" aria-label="Seguinos en Instagram">
-        <i class="fa-brands fa-instagram"></i>
-    </a>
-    <a href="https://wa.me/56976018029" target="_blank" class="social-float whatsapp-float"
-        aria-label="Chat en WhatsApp">
-        <i class="fa-brands fa-whatsapp"></i>
-    </a>
-    -->
-
-    <!-- Widget WhatsApp Quirúrgico -->
-    <div class="wa-surgical-widget" id="waWidget">
-        <div class="wa-chat-window" id="waWindow">
-            <div class="wa-chat-header">
-                <img src="El Pekines.jpeg" alt="Logo">
+    <!-- Widget Flotante WhatsApp + Instagram -->
+    <div class="floating-stack">
+        <div class="wa-chat-card" id="waWindow" role="dialog" aria-label="Chat de WhatsApp El Pekinés">
+            <div class="wa-chat-head">
+                <img src="El Pekines.jpeg" alt="El Pekinés">
                 <div>
-                    <strong>El Pekinés</strong>
-                    <p style="font-size: 0.8rem; margin: 0; opacity: 0.9;">En línea</p>
+                    <strong style="display:block; font-size:0.92rem;">El Pekinés</strong>
+                    <span style="font-size:0.76rem; opacity:0.9;">Atención en Ñuñoa</span>
                 </div>
             </div>
             <div class="wa-chat-body">
-                <div class="wa-msg">
-                    ¡Hola! 🐾 Bienvenido a El Pekinés. ¿En qué podemos ayudarte hoy?
-                </div>
+                ¡Hola! Bienvenido a El Pekinés. ¿En qué podemos ayudarte hoy con tu mascota?
             </div>
-            <div class="wa-chat-footer">
-                <a href="https://wa.me/56976018029?text=Hola%20El%20Pekinés!%20Quería%20hacer%20una%20consulta..."
-                    target="_blank" class="wa-btn-send">
-                    Iniciar Chat
+            <div class="wa-chat-foot">
+                <a href="https://wa.me/56976018029?text=Hola%20El%20Pekin%C3%A9s!%20Quisiera%20hacer%20una%20consulta..." target="_blank" rel="noopener" class="btn btn-primary btn-sm" style="width:100%;">
+                    <i class="fa-brands fa-whatsapp"></i> Iniciar Chat
                 </a>
             </div>
         </div>
-        <div class="wa-bubble" id="waBubble">
+        <a href="https://www.instagram.com/elpekines.cl?igsh=a2JvbXBqeDhqazdo&utm_source=qr" target="_blank" rel="noopener" class="fab-btn fab-ig" aria-label="Síguenos en Instagram">
+            <i class="fa-brands fa-instagram"></i>
+        </a>
+        <button type="button" class="fab-btn fab-wa" id="waBubble" aria-label="Abrir chat de WhatsApp">
             <i class="fa-brands fa-whatsapp"></i>
-        </div>
+        </button>
     </div>
-
-    <!-- Botón de Instagram Quirúrgico -->
-    <a href="https://www.instagram.com/elpekines.cl?igsh=a2JvbXBqeDhqazdo&utm_source=qr" target="_blank"
-        class="ig-surgical-bubble" aria-label="Síguenos en Instagram">
-        <i class="fa-brands fa-instagram"></i>
-    </a>
 
     <!-- Core Scripts -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pocketbase/0.21.1/pocketbase.umd.js"></script>
     <script src="scripts/pocketbase-config.js?v=5.0"></script>
-    <script src="scripts/main.js?v=5.2"></script>
-
-    <script>
-    // Intersection Observer for scroll animations
-    document.addEventListener('DOMContentLoaded', () => {
-        const observerOptions = {
-            threshold: 0.15,
-            rootMargin: '0px 0px -50px 0px'
-        };
-
-        const observer = new IntersectionObserver((entries) => {
-            entries.forEach(entry => {
-                if (entry.isIntersecting) {
-                    entry.target.classList.add('visible');
-                    
-                    // If it's a grid container, animate children with stagger
-                    if (entry.target.classList.contains('gallery-home')) {
-                        const cards = entry.target.querySelectorAll('.gallery-card');
-                        cards.forEach((card, index) => {
-                            setTimeout(() => {
-                                card.classList.add('visible');
-                            }, index * 70); // 0.07s stagger
-                        });
-                    }
-                    
-                    // Once animated, we can stop observing
-                    observer.unobserve(entry.target);
-                }
-            });
-        }, observerOptions);
-
-        // Observe all elements with .animate-on-scroll
-        document.querySelectorAll('.animate-on-scroll').forEach(el => observer.observe(el));
-    });
-    </script>
+    <script src="scripts/store-core.js?v=1.0"></script>
+    <script src="scripts/main.js?v=6.0"></script>
 </body>
 
 </html>

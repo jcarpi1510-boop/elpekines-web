@@ -1,0 +1,317 @@
+/* ==========================================================================
+   EL PEKINÉS — CORE DE NAVEGACIÓN, CARRITO PERSISTENTE Y UTILIDADES CLP
+   ========================================================================== */
+
+(function () {
+    const CART_KEY = 'elpekines_cart_v1';
+
+    const formatCLP = (amount) => {
+        const value = Number(amount) || 0;
+        return new Intl.NumberFormat('es-CL', {
+            style: 'currency',
+            currency: 'CLP',
+            maximumFractionDigits: 0
+        }).format(value);
+    };
+
+    const escapeHtml = (str) => String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+
+    const CartStore = {
+        getItems() {
+            try {
+                const raw = localStorage.getItem(CART_KEY);
+                const parsed = raw ? JSON.parse(raw) : [];
+                return Array.isArray(parsed) ? parsed : [];
+            } catch {
+                return [];
+            }
+        },
+
+        saveItems(items) {
+            try {
+                localStorage.setItem(CART_KEY, JSON.stringify(items));
+            } catch (err) {
+                console.warn('No se pudo guardar el carrito en localStorage:', err);
+            }
+            this.render();
+            window.dispatchEvent(new CustomEvent('elpekines:cart-updated', { detail: { items } }));
+        },
+
+        addItem(item) {
+            if (!item || !item.id || typeof item.price !== 'number' || item.price <= 0) return;
+            const items = this.getItems();
+            const key = item.variantKey || item.id;
+            const existing = items.find(i => (i.variantKey || i.id) === key);
+
+            if (existing) {
+                const maxStock = typeof item.stock === 'number' ? item.stock : 99;
+                existing.qty = Math.min(existing.qty + (item.qty || 1), maxStock);
+            } else {
+                items.push({
+                    id: item.id,
+                    variantKey: key,
+                    sku: item.sku || '',
+                    title: item.title,
+                    variantLabel: item.variantLabel || '',
+                    price: item.price,
+                    image: item.image || 'Logo.png',
+                    qty: item.qty || 1,
+                    stock: typeof item.stock === 'number' ? item.stock : 99,
+                    customization: item.customization || null
+                });
+            }
+            this.saveItems(items);
+            openCartDrawer();
+        },
+
+        updateQty(variantKey, delta) {
+            const items = this.getItems();
+            const target = items.find(i => (i.variantKey || i.id) === variantKey);
+            if (!target) return;
+            const next = target.qty + delta;
+            if (next <= 0) {
+                this.removeItem(variantKey);
+                return;
+            }
+            const maxStock = typeof target.stock === 'number' ? target.stock : 99;
+            target.qty = Math.min(next, maxStock);
+            this.saveItems(items);
+        },
+
+        removeItem(variantKey) {
+            const items = this.getItems().filter(i => (i.variantKey || i.id) !== variantKey);
+            this.saveItems(items);
+        },
+
+        clear() {
+            this.saveItems([]);
+        },
+
+        getTotals() {
+            const items = this.getItems();
+            const count = items.reduce((acc, i) => acc + (Number(i.qty) || 0), 0);
+            const subtotal = items.reduce((acc, i) => acc + (Number(i.price) || 0) * (Number(i.qty) || 0), 0);
+            return { count, subtotal };
+        },
+
+        render() {
+            const items = this.getItems();
+            const { count, subtotal } = this.getTotals();
+
+            document.querySelectorAll('[data-cart-count]').forEach(el => {
+                el.textContent = String(count);
+            });
+
+            const body = document.getElementById('cartDrawerBody');
+            const subtotalEl = document.getElementById('cartDrawerSubtotal');
+            const checkoutBtn = document.getElementById('cartCheckoutBtn');
+
+            if (subtotalEl) subtotalEl.textContent = formatCLP(subtotal);
+            if (!body) return;
+
+            if (items.length === 0) {
+                body.innerHTML = `
+                    <div class="cart-empty-state">
+                        <i class="fa-solid fa-bag-shopping"></i>
+                        <h4>Tu carrito está vacío</h4>
+                        <p>Explora nuestro Pet Shop o personaliza una placa grabada para tu mascota.</p>
+                        <a href="#vitrina-petshop" data-close-cart class="btn btn-primary btn-sm" style="margin-top: 14px;">Ver Pet Shop</a>
+                    </div>
+                `;
+                if (checkoutBtn) checkoutBtn.style.display = 'none';
+                return;
+            }
+
+            if (checkoutBtn) checkoutBtn.style.display = 'inline-flex';
+            body.innerHTML = items.map(item => {
+                const key = escapeHtml(item.variantKey || item.id);
+                const customNote = item.customization
+                    ? `<div class="cart-item-meta">Grabado: ${escapeHtml(item.customization.petName || '')}</div>`
+                    : '';
+                return `
+                    <div class="cart-item">
+                        <img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.title)}" onerror="this.src='Logo.png'">
+                        <div>
+                            <div class="cart-item-title">${escapeHtml(item.title)}</div>
+                            ${item.variantLabel ? `<div class="cart-item-meta">${escapeHtml(item.variantLabel)}</div>` : ''}
+                            ${customNote}
+                            <div class="qty-control" aria-label="Cantidad">
+                                <button type="button" data-cart-dec="${key}" aria-label="Disminuir cantidad">−</button>
+                                <span>${item.qty}</span>
+                                <button type="button" data-cart-inc="${key}" aria-label="Aumentar cantidad">+</button>
+                            </div>
+                        </div>
+                        <div style="text-align:right;">
+                            <div style="font-weight:700; color: var(--brand-ink); font-size:0.9rem;">${formatCLP(item.price * item.qty)}</div>
+                            <button type="button" data-cart-del="${key}" aria-label="Eliminar producto" style="color: var(--danger); font-size:0.78rem; margin-top:8px;">
+                                <i class="fa-regular fa-trash-can"></i> Quitar
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            body.querySelectorAll('[data-cart-dec]').forEach(btn => {
+                btn.addEventListener('click', () => this.updateQty(btn.getAttribute('data-cart-dec'), -1));
+            });
+            body.querySelectorAll('[data-cart-inc]').forEach(btn => {
+                btn.addEventListener('click', () => this.updateQty(btn.getAttribute('data-cart-inc'), 1));
+            });
+            body.querySelectorAll('[data-cart-del]').forEach(btn => {
+                btn.addEventListener('click', () => this.removeItem(btn.getAttribute('data-cart-del')));
+            });
+        }
+    };
+
+    function openMobileDrawer() {
+        const drawer = document.getElementById('mobileDrawer');
+        if (!drawer) return;
+        drawer.classList.add('open');
+        drawer.setAttribute('aria-hidden', 'false');
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closeMobileDrawer() {
+        const drawer = document.getElementById('mobileDrawer');
+        if (!drawer) return;
+        drawer.classList.remove('open');
+        drawer.setAttribute('aria-hidden', 'true');
+        document.body.style.overflow = '';
+    }
+
+    function openCartDrawer() {
+        const drawer = document.getElementById('cartDrawer');
+        if (!drawer) return;
+        drawer.classList.add('open');
+        drawer.setAttribute('aria-hidden', 'false');
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closeCartDrawer() {
+        const drawer = document.getElementById('cartDrawer');
+        if (!drawer) return;
+        drawer.classList.remove('open');
+        drawer.setAttribute('aria-hidden', 'true');
+        document.body.style.overflow = '';
+    }
+
+    function initHeaderAndDrawers() {
+        const header = document.querySelector('.site-header');
+        if (header) {
+            window.addEventListener('scroll', () => {
+                header.classList.toggle('is-scrolled', window.scrollY > 24);
+            }, { passive: true });
+        }
+
+        document.querySelectorAll('[data-open-mobile-menu]').forEach(btn => {
+            btn.addEventListener('click', openMobileDrawer);
+        });
+        document.querySelectorAll('[data-close-mobile-menu]').forEach(btn => {
+            btn.addEventListener('click', closeMobileDrawer);
+        });
+
+        document.querySelectorAll('[data-open-cart]').forEach(btn => {
+            btn.addEventListener('click', openCartDrawer);
+        });
+        document.querySelectorAll('[data-close-cart]').forEach(btn => {
+            btn.addEventListener('click', closeCartDrawer);
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeMobileDrawer();
+                closeCartDrawer();
+            }
+        });
+
+        // Buscador del header (desktop y móvil)
+        document.querySelectorAll('[data-search-form]').forEach(form => {
+            form.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const input = form.querySelector('input[type="search"], input[type="text"]');
+                const q = input ? input.value.trim() : '';
+                const target = document.getElementById('vitrina-petshop');
+                if (target) {
+                    closeMobileDrawer();
+                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                } else {
+                    window.location.href = q ? `index.html?q=${encodeURIComponent(q)}#vitrina-petshop` : 'index.html#vitrina-petshop';
+                }
+            });
+        });
+    }
+
+    function initWhatsAppWidget() {
+        const waBubble = document.getElementById('waBubble');
+        const waWindow = document.getElementById('waWindow');
+        if (!waBubble || !waWindow) return;
+
+        waBubble.addEventListener('click', (e) => {
+            e.stopPropagation();
+            waWindow.classList.toggle('active');
+        });
+
+        document.addEventListener('click', (e) => {
+            if (!waWindow.contains(e.target) && !waBubble.contains(e.target)) {
+                waWindow.classList.remove('active');
+            }
+        });
+
+        waWindow.addEventListener('click', (e) => e.stopPropagation());
+    }
+
+    function initRevealAnimations() {
+        const elements = document.querySelectorAll('.reveal');
+        if (!elements.length || !('IntersectionObserver' in window)) {
+            elements.forEach(el => el.classList.add('is-visible'));
+            return;
+        }
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('is-visible');
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+
+        elements.forEach(el => observer.observe(el));
+    }
+
+    async function loadAnnouncementFromPB() {
+        const msgEl = document.getElementById('announcementText');
+        if (!msgEl || typeof window.pb === 'undefined') return;
+        try {
+            const list = await window.pb.collection('content').getList(1, 1, {
+                filter: 'type = "announcement" && active = true',
+                sort: '-order'
+            });
+            if (list.items && list.items.length > 0 && list.items[0].title) {
+                msgEl.textContent = list.items[0].title;
+            }
+        } catch {
+            // Mantiene el aviso oficial por defecto si la colección aún no tiene anuncios o PocketHost está inactivo
+        }
+    }
+
+    window.ElPekines = {
+        CartStore,
+        formatCLP,
+        escapeHtml,
+        openCartDrawer,
+        closeCartDrawer
+    };
+
+    document.addEventListener('DOMContentLoaded', () => {
+        initHeaderAndDrawers();
+        initWhatsAppWidget();
+        initRevealAnimations();
+        CartStore.render();
+        loadAnnouncementFromPB();
+    });
+})();
