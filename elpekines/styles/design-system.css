@@ -1417,7 +1417,9 @@ button {
 
 @media (max-width: 860px) {
     .header-top-row {
-        grid-template-columns: auto 1fr auto;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
         gap: 10px;
     }
     .header-search,
@@ -1998,6 +2000,16 @@ button {
     align-items: start;
 }
 
+.placas-builder-grid > *,
+.shop-layout > * {
+    min-width: 0;
+}
+
+.placa-svg-wrap svg {
+    max-width: 100%;
+    height: auto;
+}
+
 .placa-stage-card {
     background: linear-gradient(145deg, var(--brand-ink) 0%, #2B4F4E 100%);
     border-radius: var(--radius-lg);
@@ -2136,8 +2148,24 @@ button {
     .placa-stage-card {
         position: static;
         padding: 22px 16px;
+        width: 100%;
     }
     .placa-form-card {
         padding: 20px 16px;
+        width: 100%;
+    }
+}
+
+@media (max-width: 560px) {
+    .option-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .option-chip {
+        padding: 10px 8px;
+        font-size: 0.78rem;
+        white-space: normal;
+    }
+    .site-footer {
+        padding-bottom: 84px;
     }
 }
