@@ -97,10 +97,10 @@
             grid.innerHTML = `
                 <div class="empty-catalog-box">
                     <i class="fa-solid fa-store"></i>
-                    <h3>${labels[tab] || 'Catálogo Pet Shop'} en actualización</h3>
-                    <p>Estamos sincronizando el inventario real de nuestro Pet Shop físico en Ñuñoa para garantizar stock y precios exactos en CLP. Mientras tanto, puedes consultarnos directamente por WhatsApp o agendar tu atención.</p>
+                    <h3>${labels[tab] || 'Pet Shop'} — Venta solo presencial por el momento</h3>
+                    <p>Por ahora la compra de productos del Pet Shop se realiza exclusivamente de forma presencial en nuestro local de <strong>Los Jardines 22 Local 10, Ñuñoa</strong> (próximamente habilitaremos compra online). Consúltanos stock por WhatsApp antes de venir.</p>
                     <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
-                        <a href="https://wa.me/56976018029?text=Hola%20El%20Pekin%C3%A9s!%20Quisiera%20consultar%20stock%20del%20Pet%20Shop." target="_blank" rel="noopener" class="btn btn-primary btn-sm">
+                        <a href="https://wa.me/56976018029?text=Hola%20El%20Pekin%C3%A9s!%20Quisiera%20consultar%20stock%20en%20tienda%20del%20Pet%20Shop." target="_blank" rel="noopener" class="btn btn-primary btn-sm">
                             <i class="fa-brands fa-whatsapp"></i> Consultar stock por WhatsApp
                         </a>
                         <a href="${AGENDA_URL}" target="_blank" rel="noopener" class="btn btn-gold btn-sm">

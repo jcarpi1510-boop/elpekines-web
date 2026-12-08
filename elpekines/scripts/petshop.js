@@ -76,13 +76,13 @@
         if (list.length === 0) {
             grid.innerHTML = `
                 <div class="empty-catalog-box">
-                    <i class="fa-solid fa-box-open"></i>
-                    <h3>${allProducts.length === 0 ? 'Catálogo en carga de inventario real' : 'No encontramos productos con esos filtros'}</h3>
+                    <i class="fa-solid fa-store"></i>
+                    <h3>${allProducts.length === 0 ? 'Pet Shop disponible solo presencial por el momento' : 'No encontramos productos con esos filtros'}</h3>
                     <p>${allProducts.length === 0
-                        ? 'Estamos cargando el inventario real del Pet Shop físico de Ñuñoa para garantizar stock y precios exactos en CLP. Mientras tanto, consúltanos por WhatsApp o configura tu placa personalizada.'
+                        ? 'Por el momento no contamos con compra online; te atendemos presencialmente en Los Jardines 22 Local 10, Ñuñoa. Escríbenos por WhatsApp para confirmar disponibilidad de alimentos, snacks o accesorios.'
                         : 'Prueba ajustando los filtros o limpiando la búsqueda.'}</p>
                     <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
-                        <a href="https://wa.me/56976018029?text=Hola%20El%20Pekin%C3%A9s!%20Quisiera%20consultar%20por%20un%20producto%20del%20Pet%20Shop." target="_blank" rel="noopener" class="btn btn-primary btn-sm">
+                        <a href="https://wa.me/56976018029?text=Hola%20El%20Pekin%C3%A9s!%20Quisiera%20consultar%20stock%20presencial%20en%20el%20Pet%20Shop." target="_blank" rel="noopener" class="btn btn-primary btn-sm">
                             <i class="fa-brands fa-whatsapp"></i> Consultar stock por WhatsApp
                         </a>
                         <a href="placas.html" class="btn btn-gold btn-sm">
