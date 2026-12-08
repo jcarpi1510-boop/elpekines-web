@@ -289,9 +289,13 @@
                 <div class="areas-grid">
                     <!-- Área 1: Veterinaria -->
                     <article class="area-card reveal">
-                        <div class="area-card-media">
-                            <span class="area-pill">Clínica Veterinaria</span>
-                            <img src="Foto Veterinaria.jpeg" alt="Consultas veterinarias en El Pekinés Ñuñoa" loading="lazy">
+                        <div class="area-card-media interactive-360-wrap" data-tour-360>
+                            <span class="area-pill" style="z-index:2;">Clínica Veterinaria</span>
+                            <video class="tour-video-enhanced" autoplay muted loop playsinline preload="metadata" poster="Foto Veterinaria.jpeg" aria-label="Recorrido interactivo por Veterinaria El Pekinés">
+                                <source src="assets/WhatsApp%20Video%202026-12-08%20at%2012.13.57%20PM.mp4" type="video/mp4">
+                            </video>
+                            <span class="tour-360-hint"><i class="fa-solid fa-arrows-left-right" style="color:var(--brand-gold-hi);"></i> Arrastra para recorrer</span>
+                            <div class="tour-360-progress"><div class="tour-360-progress-bar"></div></div>
                         </div>
                         <div class="area-card-body">
                             <h3>Veterinaria</h3>
@@ -586,7 +590,7 @@
     <!-- Core Scripts -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pocketbase/0.21.1/pocketbase.umd.js"></script>
     <script src="scripts/pocketbase-config.js?v=5.0"></script>
-    <script src="scripts/store-core.js?v=1.0"></script>
+    <script src="scripts/store-core.js?v=1.3"></script>
     <script src="scripts/main.js?v=6.0"></script>
 </body>
 

@@ -301,10 +301,76 @@
         closeCartDrawer
     };
 
+    function initInteractive360Videos() {
+        document.querySelectorAll('[data-tour-360]').forEach(wrap => {
+            const video = wrap.querySelector('video');
+            const bar = wrap.querySelector('.tour-360-progress-bar');
+            if (!video) return;
+
+            video.playbackRate = 0.85;
+            let isDragging = false;
+            let startX = 0;
+            let startTime = 0;
+            let wasPaused = false;
+
+            video.addEventListener('timeupdate', () => {
+                if (bar && video.duration) {
+                    bar.style.width = `${(video.currentTime / video.duration) * 100}%`;
+                }
+            });
+
+            const onStart = (clientX) => {
+                if (!video.duration) return;
+                isDragging = true;
+                startX = clientX;
+                startTime = video.currentTime;
+                wasPaused = video.paused;
+                video.pause();
+                wrap.classList.add('is-dragging');
+            };
+
+            const onMove = (clientX) => {
+                if (!isDragging || !video.duration) return;
+                const deltaX = clientX - startX;
+                const width = Math.max(wrap.clientWidth, 240);
+                const deltaSec = (deltaX / width) * video.duration * 0.9;
+                let nextTime = (startTime + deltaSec) % video.duration;
+                if (nextTime < 0) nextTime += video.duration;
+                video.currentTime = nextTime;
+                if (bar) bar.style.width = `${(nextTime / video.duration) * 100}%`;
+            };
+
+            const onEnd = () => {
+                if (!isDragging) return;
+                isDragging = false;
+                wrap.classList.remove('is-dragging');
+                if (!wasPaused) video.play().catch(() => {});
+            };
+
+            wrap.addEventListener('mousedown', (e) => {
+                if (e.target.closest('button, a')) return;
+                onStart(e.clientX);
+            });
+            window.addEventListener('mousemove', (e) => onMove(e.clientX));
+            window.addEventListener('mouseup', onEnd);
+
+            wrap.addEventListener('touchstart', (e) => {
+                if (e.target.closest('button, a') || !e.touches.length) return;
+                onStart(e.touches[0].clientX);
+            }, { passive: true });
+            wrap.addEventListener('touchmove', (e) => {
+                if (!e.touches.length) return;
+                onMove(e.touches[0].clientX);
+            }, { passive: true });
+            wrap.addEventListener('touchend', onEnd);
+        });
+    }
+
     document.addEventListener('DOMContentLoaded', () => {
         initHeaderAndDrawers();
         initWhatsAppWidget();
         initRevealAnimations();
+        initInteractive360Videos();
         CartStore.render();
         loadAnnouncementFromPB();
     });
