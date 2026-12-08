@@ -1530,8 +1530,8 @@ button {
 
 .service-catalog-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-    gap: 22px;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+    gap: 20px;
 }
 
 .service-detail-card {
@@ -1662,7 +1662,8 @@ button {
 .pricing-table-wrap {
     border: 1px solid var(--border-soft);
     border-radius: var(--radius-md);
-    overflow: hidden;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
     background: var(--brand-white);
 }
 
@@ -1728,5 +1729,415 @@ button {
     }
     .grooming-category-block {
         padding: 22px 18px;
+    }
+}
+
+/* ==========================================================================
+   PULIDO MOBILE-FIRST (320px – 560px)
+   ========================================================================== */
+@media (max-width: 560px) {
+    .container {
+        padding: 0 14px;
+    }
+    .announcement-bar {
+        padding: 7px 0;
+        font-size: 0.74rem;
+    }
+    .announcement-inner {
+        justify-content: center;
+        text-align: center;
+    }
+    .header-top-row {
+        padding: 10px 0;
+        gap: 8px;
+    }
+    .brand-logo {
+        gap: 8px;
+    }
+    .brand-logo img {
+        width: 38px;
+        height: 38px;
+    }
+    .brand-title {
+        font-size: 1.02rem;
+    }
+    .brand-tagline {
+        display: none;
+    }
+    .header-actions {
+        gap: 6px;
+    }
+    .header-actions .icon-btn {
+        height: 38px;
+        padding: 0 10px;
+    }
+    .header-actions .btn-sm {
+        padding: 8px 12px;
+        font-size: 0.76rem;
+        gap: 6px;
+    }
+    .mobile-menu-btn {
+        width: 38px;
+        height: 38px;
+        font-size: 1.05rem;
+    }
+    .hero-boutique,
+    .page-hero {
+        padding: 32px 0 42px;
+    }
+    .hero-media-frame {
+        aspect-ratio: 4 / 3.4;
+    }
+    .hero-media-badge {
+        padding: 10px 12px;
+        bottom: 12px;
+        left: 12px;
+        right: 12px;
+    }
+    .categories-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+    }
+    .category-tile {
+        padding: 16px 10px;
+    }
+    .products-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+    }
+    .product-card-body {
+        padding: 12px;
+    }
+    .pricing-table th,
+    .pricing-table td {
+        padding: 10px 10px;
+        font-size: 0.8rem;
+    }
+    .floating-stack {
+        right: 14px;
+        bottom: 14px;
+        gap: 8px;
+    }
+    .fab-btn {
+        width: 48px;
+        height: 48px;
+        font-size: 1.3rem;
+    }
+    .fab-ig {
+        width: 42px;
+        height: 42px;
+        font-size: 1.15rem;
+    }
+}
+
+/* ==========================================================================
+   PET SHOP ONLINE — CATÁLOGO, FILTROS Y FICHA DE PRODUCTO
+   ========================================================================== */
+.shop-layout {
+    display: grid;
+    grid-template-columns: 270px 1fr;
+    gap: 28px;
+    align-items: start;
+}
+
+.shop-filters-panel {
+    background: var(--brand-white);
+    border: 1px solid var(--border-soft);
+    border-radius: var(--radius-md);
+    padding: 20px;
+    position: sticky;
+    top: 132px;
+    box-shadow: var(--shadow-xs);
+}
+
+.filter-group {
+    padding: 14px 0;
+    border-bottom: 1px solid var(--border-soft);
+}
+
+.filter-group:first-child {
+    padding-top: 0;
+}
+
+.filter-group:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+}
+
+.filter-group label.group-title {
+    display: block;
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--brand-ink);
+    margin-bottom: 10px;
+}
+
+.filter-select,
+.filter-input {
+    width: 100%;
+    height: 40px;
+    padding: 0 12px;
+    border-radius: var(--radius-sm);
+    border: 1.5px solid var(--border-soft);
+    background: var(--brand-softwhite);
+    font-family: var(--font-body);
+    font-size: 0.86rem;
+    color: var(--brand-ink);
+}
+
+.filter-select:focus,
+.filter-input:focus {
+    outline: none;
+    border-color: var(--brand-aqua-deep);
+    background: var(--brand-white);
+}
+
+.species-pills {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.species-pill {
+    flex: 1;
+    padding: 8px 10px;
+    border-radius: var(--radius-sm);
+    border: 1.5px solid var(--border-soft);
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--brand-ink);
+    background: var(--brand-white);
+    text-align: center;
+}
+
+.species-pill.active {
+    background: var(--brand-ink);
+    color: var(--brand-white);
+    border-color: var(--brand-ink);
+}
+
+.shop-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+    background: var(--brand-softwhite);
+    padding: 14px 16px;
+    border-radius: var(--radius-md);
+}
+
+.mobile-filter-toggle {
+    display: none;
+}
+
+.legal-rx-banner {
+    background: #FFF9EC;
+    border: 1px solid var(--border-gold);
+    border-radius: var(--radius-md);
+    padding: 14px 18px;
+    font-size: 0.84rem;
+    color: var(--brand-ink);
+    margin-bottom: 22px;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+}
+
+.legal-rx-banner i {
+    color: var(--brand-gold);
+    font-size: 1.15rem;
+    margin-top: 2px;
+}
+
+/* Modal Ficha de Producto */
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 2200;
+    background: rgba(31, 59, 58, 0.55);
+    backdrop-filter: blur(5px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+}
+
+.modal-overlay.open {
+    display: flex;
+}
+
+.modal-card {
+    background: var(--brand-white);
+    border-radius: var(--radius-lg);
+    width: min(820px, 100%);
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: 28px;
+    position: relative;
+    box-shadow: var(--shadow-lg);
+}
+
+.product-modal-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.1fr;
+    gap: 28px;
+    align-items: start;
+}
+
+/* ==========================================================================
+   CONFIGURADOR DE PLACAS PERSONALIZADAS (SVG EN TIEMPO REAL)
+   ========================================================================== */
+.placas-builder-grid {
+    display: grid;
+    grid-template-columns: 0.95fr 1.05fr;
+    gap: 32px;
+    align-items: start;
+}
+
+.placa-stage-card {
+    background: linear-gradient(145deg, var(--brand-ink) 0%, #2B4F4E 100%);
+    border-radius: var(--radius-lg);
+    padding: 32px 24px;
+    text-align: center;
+    color: var(--brand-white);
+    position: sticky;
+    top: 132px;
+    box-shadow: var(--shadow-lg);
+}
+
+.placa-svg-wrap {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(230, 210, 162, 0.3);
+    border-radius: var(--radius-md);
+    padding: 24px 16px;
+    margin: 18px 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 230px;
+}
+
+.placa-side-tabs {
+    display: inline-flex;
+    background: rgba(255, 255, 255, 0.12);
+    border-radius: var(--radius-pill);
+    padding: 4px;
+    gap: 4px;
+}
+
+.placa-side-tab {
+    padding: 7px 16px;
+    border-radius: var(--radius-pill);
+    color: rgba(255, 255, 255, 0.8);
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.placa-side-tab.active {
+    background: var(--brand-gold);
+    color: var(--brand-white);
+}
+
+.placa-form-card {
+    background: var(--brand-white);
+    border: 1px solid var(--border-soft);
+    border-radius: var(--radius-lg);
+    padding: 28px;
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.option-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+    gap: 10px;
+}
+
+.option-chip {
+    padding: 10px 12px;
+    border-radius: var(--radius-sm);
+    border: 1.5px solid var(--border-soft);
+    background: var(--brand-white);
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--brand-ink);
+    text-align: center;
+    transition: all var(--transition-fast);
+}
+
+.option-chip.active {
+    border-color: var(--brand-gold);
+    background: var(--brand-pink-soft);
+    box-shadow: var(--shadow-xs);
+}
+
+.color-swatches {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.color-swatch {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    border: 3px solid var(--brand-white);
+    box-shadow: 0 0 0 1.5px var(--border-soft);
+    transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.color-swatch.active {
+    transform: scale(1.12);
+    box-shadow: 0 0 0 2.5px var(--brand-ink);
+}
+
+.field-row {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.field-row label {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--brand-ink);
+    display: flex;
+    justify-content: space-between;
+}
+
+.char-counter {
+    font-weight: 500;
+    color: var(--text-muted);
+    font-size: 0.76rem;
+}
+
+@media (max-width: 900px) {
+    .shop-layout,
+    .placas-builder-grid,
+    .product-modal-grid {
+        grid-template-columns: 1fr;
+    }
+    .shop-filters-panel {
+        position: static;
+        display: none;
+    }
+    .shop-filters-panel.mobile-open {
+        display: block;
+    }
+    .mobile-filter-toggle {
+        display: inline-flex;
+    }
+    .placa-stage-card {
+        position: static;
+        padding: 22px 16px;
+    }
+    .placa-form-card {
+        padding: 20px 16px;
     }
 }

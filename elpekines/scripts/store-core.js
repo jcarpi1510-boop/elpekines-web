@@ -120,7 +120,7 @@
                         <i class="fa-solid fa-bag-shopping"></i>
                         <h4>Tu carrito está vacío</h4>
                         <p>Explora nuestro Pet Shop o personaliza una placa grabada para tu mascota.</p>
-                        <a href="#vitrina-petshop" data-close-cart class="btn btn-primary btn-sm" style="margin-top: 14px;">Ver Pet Shop</a>
+                        <a href="petshop.html" class="btn btn-primary btn-sm" style="margin-top: 14px;">Ir al Pet Shop</a>
                     </div>
                 `;
                 if (checkoutBtn) checkoutBtn.style.display = 'none';
@@ -235,13 +235,7 @@
                 e.preventDefault();
                 const input = form.querySelector('input[type="search"], input[type="text"]');
                 const q = input ? input.value.trim() : '';
-                const target = document.getElementById('vitrina-petshop');
-                if (target) {
-                    closeMobileDrawer();
-                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                } else {
-                    window.location.href = q ? `index.html?q=${encodeURIComponent(q)}#vitrina-petshop` : 'index.html#vitrina-petshop';
-                }
+                window.location.href = q ? `petshop.html?q=${encodeURIComponent(q)}` : 'petshop.html';
             });
         });
     }
