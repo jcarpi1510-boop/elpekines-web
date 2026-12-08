@@ -162,8 +162,8 @@
                     <strong>Placas Personalizadas</strong>
                 </nav>
                 <span class="hero-eyebrow"><i class="fa-solid fa-store"></i> Grabado Presencial en Tienda · Ñuñoa</span>
-                <h1>Placas Personalizadas Modelo Hueso</h1>
-                <p style="margin-bottom:0;"><strong>Por el momento el grabado de placas se realiza únicamente de forma presencial</strong> en Los Jardines 22 Local 10, Ñuñoa. Elige entre los 4 colores metálicos disponibles en tienda, simula tu diseño y envíanoslo por WhatsApp.</p>
+                <h1>Placas y Llaveros Personalizados</h1>
+                <p style="margin-bottom:0;"><strong>Por el momento el grabado láser se realiza únicamente de forma presencial</strong> en Los Jardines 22 Local 10, Ñuñoa. Elige entre nuestras placas Hueso metálicas (4 colores) o <strong>Llaveros de Madera grabados</strong>, simula tu diseño y envíanoslo por WhatsApp.</p>
             </div>
         </section>
 
@@ -172,7 +172,7 @@
                 <div class="legal-rx-banner" role="note">
                     <i class="fa-solid fa-wand-magic-sparkles"></i>
                     <div>
-                        <strong>Modelos disponibles hoy en tienda:</strong> Placa metálica anodizada modelo <strong>Hueso</strong> con argolla y grabado láser plateado en <strong>4 colores: Rojo, Verde, Fucsia y Dorado</strong>. Simula tu texto abajo y envíanos tu diseño por WhatsApp para coordinar tu grabado presencial.
+                        <strong>Modelos disponibles hoy en tienda:</strong> Placa metálica anodizada modelo <strong>Hueso</strong> (Rojo, Verde, Fucsia y Dorado) y <strong>Llavero de Madera Natural</strong> con grabado láser. Simula tu diseño abajo y envíalo por WhatsApp para coordinar tu grabado presencial.
                     </div>
                 </div>
 
@@ -197,13 +197,14 @@
                     <!-- Formulario de Personalización -->
                     <form id="placaBuilderForm" class="placa-form-card" novalidate>
                         <div>
-                            <label class="group-title" style="display:block; font-size:0.8rem; font-weight:700; text-transform:uppercase; letter-spacing:0.08em; margin-bottom:10px;">1. Modelo disponible en tienda</label>
+                            <label class="group-title" style="display:block; font-size:0.8rem; font-weight:700; text-transform:uppercase; letter-spacing:0.08em; margin-bottom:10px;">1. Producto disponible en tienda</label>
                             <div class="option-grid">
-                                <button type="button" class="option-chip active" data-model="hueso"><i class="fa-solid fa-bone"></i> Hueso Metálico (Disponible)</button>
+                                <button type="button" class="option-chip active" data-model="hueso"><i class="fa-solid fa-bone"></i> Placa Hueso Metálico</button>
+                                <button type="button" class="option-chip" data-model="llavero-madera"><i class="fa-solid fa-key"></i> Llavero Madera Grabado</button>
                             </div>
                         </div>
 
-                        <div>
+                        <div id="colorPickerSection">
                             <label class="group-title" style="display:block; font-size:0.8rem; font-weight:700; text-transform:uppercase; letter-spacing:0.08em; margin-bottom:10px;">2. Elige el color real disponible</label>
                             <div class="color-swatches">
                                 <button type="button" class="color-swatch active" data-color="rojo" title="Rojo Metálico" aria-label="Rojo Metálico" style="background: linear-gradient(135deg, #F0283A, #A80D1B);"></button>
@@ -309,6 +310,11 @@
                             <h3>Dorado / Ámbar</h3>
                             <p>Modelo Hueso con grabado láser plateado.</p>
                         </div>
+                        <div class="benefit-card" style="text-align:center;">
+                            <img src="assets/llavero-madera.jpg" alt="Llavero de Madera Grabado" style="border-radius:var(--radius-sm); aspect-ratio:4/3; object-fit:cover; margin-bottom:12px;" onerror="this.style.display='none'">
+                            <h3>Llavero de Madera</h3>
+                            <p>Madera natural con argolla metálica y grabado láser oscuro.</p>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -343,7 +349,7 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pocketbase/0.21.1/pocketbase.umd.js"></script>
     <script src="scripts/pocketbase-config.js?v=5.0"></script>
     <script src="scripts/store-core.js?v=1.2"></script>
-    <script src="scripts/placas.js?v=1.1"></script>
+    <script src="scripts/placas.js?v=1.2"></script>
 </body>
 
 </html>
