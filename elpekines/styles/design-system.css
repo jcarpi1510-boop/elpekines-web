@@ -1448,3 +1448,285 @@ button {
         width: 100%;
     }
 }
+
+/* ==========================================================================
+   PÁGINAS INTERIORES: VETERINARIA & PELUQUERÍA CANINA
+   ========================================================================== */
+.page-hero {
+    padding: 48px 0 56px;
+    background: radial-gradient(circle at 12% 18%, rgba(247, 189, 216, 0.30) 0%, transparent 45%),
+                radial-gradient(circle at 88% 82%, rgba(158, 206, 208, 0.28) 0%, transparent 48%),
+                var(--brand-softwhite);
+    border-bottom: 1px solid var(--border-soft);
+}
+
+.breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    margin-bottom: 16px;
+}
+
+.breadcrumb a:hover {
+    color: var(--brand-ink);
+}
+
+.page-hero-grid {
+    display: grid;
+    grid-template-columns: 1.2fr 0.8fr;
+    gap: 36px;
+    align-items: center;
+}
+
+.page-hero h1 {
+    font-size: clamp(2rem, 3.6vw, 3rem);
+    margin-bottom: 14px;
+}
+
+.page-hero p {
+    color: var(--text-muted);
+    font-size: 1rem;
+    margin-bottom: 24px;
+    max-width: 620px;
+}
+
+.page-hero-img {
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    aspect-ratio: 16 / 10;
+    box-shadow: var(--shadow-md);
+    border: 4px solid var(--brand-white);
+}
+
+.page-hero-img img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.quick-jump-bar {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 22px;
+}
+
+.quick-jump-pill {
+    padding: 8px 16px;
+    border-radius: var(--radius-pill);
+    background: var(--brand-white);
+    border: 1px solid var(--border-soft);
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--brand-ink);
+}
+
+.quick-jump-pill:hover {
+    border-color: var(--brand-gold);
+    background: var(--brand-pink-soft);
+}
+
+.service-catalog-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 22px;
+}
+
+.service-detail-card {
+    background: var(--brand-white);
+    border: 1px solid var(--border-soft);
+    border-radius: var(--radius-md);
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    box-shadow: var(--shadow-xs);
+    transition: transform var(--transition-base), box-shadow var(--transition-base), border-color var(--transition-base);
+}
+
+.service-detail-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-md);
+    border-color: var(--border-gold);
+}
+
+.service-card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+}
+
+.service-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: var(--radius-pill);
+    background: var(--brand-aqua-soft);
+    color: var(--brand-ink);
+    font-size: 0.72rem;
+    font-weight: 700;
+}
+
+.service-tag.pink {
+    background: var(--brand-pink-soft);
+}
+
+.service-price-box {
+    text-align: right;
+    flex-shrink: 0;
+}
+
+.service-price {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--brand-ink);
+    display: block;
+}
+
+.service-duration {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+}
+
+.service-detail-card h3 {
+    font-size: 1.22rem;
+}
+
+.service-detail-card p {
+    font-size: 0.88rem;
+    color: var(--text-muted);
+    flex: 1;
+}
+
+.service-bullets {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 0.83rem;
+    color: var(--brand-ink-muted);
+    padding-top: 8px;
+    border-top: 1px solid var(--border-soft);
+}
+
+.service-bullets li {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+}
+
+.service-bullets i {
+    color: var(--brand-gold);
+    margin-top: 4px;
+    font-size: 0.75rem;
+}
+
+/* Bloques de Peluquería y Tablas de Tarifas por Peso */
+.grooming-category-block {
+    background: var(--brand-white);
+    border: 1px solid var(--border-soft);
+    border-radius: var(--radius-lg);
+    padding: 32px;
+    box-shadow: var(--shadow-sm);
+    margin-bottom: 32px;
+}
+
+.grooming-block-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.1fr;
+    gap: 32px;
+    align-items: start;
+}
+
+.breeds-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 14px 0 18px;
+}
+
+.breed-chip {
+    padding: 5px 12px;
+    border-radius: var(--radius-pill);
+    background: var(--brand-softwhite);
+    border: 1px solid var(--border-soft);
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--brand-ink);
+}
+
+.pricing-table-wrap {
+    border: 1px solid var(--border-soft);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    background: var(--brand-white);
+}
+
+.pricing-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.88rem;
+}
+
+.pricing-table th {
+    background: var(--brand-ink);
+    color: var(--brand-white);
+    text-align: left;
+    padding: 12px 16px;
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+}
+
+.pricing-table td {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border-soft);
+    color: var(--text-main);
+}
+
+.pricing-table tr:last-child td {
+    border-bottom: none;
+}
+
+.pricing-table tr:nth-child(even) td {
+    background: rgba(247, 245, 242, 0.65);
+}
+
+.pricing-table .price-col {
+    font-weight: 700;
+    color: var(--brand-ink);
+    white-space: nowrap;
+}
+
+.policy-callout {
+    background: var(--brand-softwhite);
+    border-left: 4px solid var(--brand-gold);
+    border-radius: var(--radius-sm);
+    padding: 18px 20px;
+    font-size: 0.86rem;
+    color: var(--text-main);
+}
+
+.policy-callout strong {
+    color: var(--brand-ink);
+}
+
+.policy-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 18px;
+}
+
+@media (max-width: 960px) {
+    .page-hero-grid,
+    .grooming-block-grid {
+        grid-template-columns: 1fr;
+    }
+    .grooming-category-block {
+        padding: 22px 18px;
+    }
+}
