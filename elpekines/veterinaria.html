@@ -184,7 +184,20 @@
                         </div>
                     </div>
                     <div class="page-hero-img">
-                        <img src="Foto Veterinaria.jpeg" alt="Atención clínica veterinaria en El Pekinés">
+                        <video id="clinicTourVideo" class="tour-video-enhanced" autoplay muted loop playsinline preload="metadata" poster="Foto Veterinaria.jpeg" aria-label="Recorrido por Veterinaria y Peluquería El Pekinés en Ñuñoa">
+                            <source src="assets/WhatsApp%20Video%202026-12-08%20at%2012.13.57%20PM.mp4" type="video/mp4">
+                        </video>
+                        <div class="tour-overlay-top">
+                            <span class="tour-pill"><i class="fa-solid fa-vr-cardboard" style="color:var(--brand-gold-hi);"></i> Recorrido por nuestra clínica</span>
+                        </div>
+                        <div class="tour-controls">
+                            <button type="button" id="tourPlayPauseBtn" class="tour-ctrl-btn" aria-label="Pausar o reproducir recorrido" title="Pausar / Reproducir">
+                                <i class="fa-solid fa-pause"></i>
+                            </button>
+                            <button type="button" id="tourFullscreenBtn" class="tour-ctrl-btn" aria-label="Ver en pantalla completa" title="Pantalla completa">
+                                <i class="fa-solid fa-expand"></i>
+                            </button>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -510,6 +523,32 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pocketbase/0.21.1/pocketbase.umd.js"></script>
     <script src="scripts/pocketbase-config.js?v=5.0"></script>
     <script src="scripts/store-core.js?v=1.1"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const video = document.getElementById('clinicTourVideo');
+            const playBtn = document.getElementById('tourPlayPauseBtn');
+            const fsBtn = document.getElementById('tourFullscreenBtn');
+            if (!video) return;
+            video.playbackRate = 0.85;
+            if (playBtn) {
+                playBtn.addEventListener('click', () => {
+                    if (video.paused) {
+                        video.play();
+                        playBtn.innerHTML = '<i class="fa-solid fa-pause"></i>';
+                    } else {
+                        video.pause();
+                        playBtn.innerHTML = '<i class="fa-solid fa-play"></i>';
+                    }
+                });
+            }
+            if (fsBtn) {
+                fsBtn.addEventListener('click', () => {
+                    if (video.requestFullscreen) video.requestFullscreen();
+                    else if (video.webkitEnterFullscreen) video.webkitEnterFullscreen();
+                });
+            }
+        });
+    </script>
 </body>
 
 </html>
