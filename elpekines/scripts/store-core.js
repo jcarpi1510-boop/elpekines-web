@@ -366,11 +366,69 @@
         });
     }
 
+    function initCardCarousels() {
+        document.querySelectorAll('[data-card-carousel]').forEach(carousel => {
+            const track = carousel.querySelector('.card-carousel-track');
+            const slides = carousel.querySelectorAll('.card-carousel-slide');
+            const dotsWrap = carousel.querySelector('.carousel-dots');
+            const prevBtn = carousel.querySelector('.carousel-nav-btn.prev');
+            const nextBtn = carousel.querySelector('.carousel-nav-btn.next');
+            if (!track || slides.length <= 1) return;
+
+            let idx = 0;
+            let timer = null;
+            let startX = 0;
+
+            if (dotsWrap) {
+                dotsWrap.innerHTML = Array.from(slides).map((_, i) =>
+                    `<button type="button" class="carousel-dot ${i === 0 ? 'active' : ''}" aria-label="Ver foto ${i + 1}"></button>`
+                ).join('');
+            }
+            const dots = dotsWrap ? dotsWrap.querySelectorAll('.carousel-dot') : [];
+
+            const goTo = (next) => {
+                idx = (next + slides.length) % slides.length;
+                track.style.transform = `translateX(-${idx * 100}%)`;
+                dots.forEach((d, i) => d.classList.toggle('active', i === idx));
+            };
+
+            const startAuto = () => {
+                stopAuto();
+                timer = setInterval(() => goTo(idx + 1), 3800);
+            };
+            const stopAuto = () => {
+                if (timer) clearInterval(timer);
+            };
+
+            if (prevBtn) prevBtn.addEventListener('click', (e) => { e.stopPropagation(); goTo(idx - 1); startAuto(); });
+            if (nextBtn) nextBtn.addEventListener('click', (e) => { e.stopPropagation(); goTo(idx + 1); startAuto(); });
+            dots.forEach((d, i) => d.addEventListener('click', (e) => { e.stopPropagation(); goTo(i); startAuto(); }));
+
+            carousel.addEventListener('mouseenter', stopAuto);
+            carousel.addEventListener('mouseleave', startAuto);
+
+            carousel.addEventListener('touchstart', (e) => {
+                if (!e.touches.length) return;
+                startX = e.touches[0].clientX;
+                stopAuto();
+            }, { passive: true });
+            carousel.addEventListener('touchend', (e) => {
+                if (!e.changedTouches.length) return;
+                const diff = e.changedTouches[0].clientX - startX;
+                if (Math.abs(diff) > 36) goTo(diff < 0 ? idx + 1 : idx - 1);
+                startAuto();
+            });
+
+            startAuto();
+        });
+    }
+
     document.addEventListener('DOMContentLoaded', () => {
         initHeaderAndDrawers();
         initWhatsAppWidget();
         initRevealAnimations();
         initInteractive360Videos();
+        initCardCarousels();
         CartStore.render();
         loadAnnouncementFromPB();
     });

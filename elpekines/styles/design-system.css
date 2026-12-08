@@ -940,6 +940,87 @@ button {
     transition: width 0.08s linear;
 }
 
+/* Carrusel de imágenes en tarjeta Pet Shop */
+.card-carousel {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+}
+
+.card-carousel-track {
+    display: flex;
+    width: 100%;
+    height: 100%;
+    transition: transform 0.55s var(--ease-premium);
+}
+
+.card-carousel-slide {
+    min-width: 100%;
+    height: 100%;
+}
+
+.card-carousel-slide img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.carousel-nav-btn {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 3;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.88);
+    backdrop-filter: blur(6px);
+    color: var(--brand-ink);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.78rem;
+    box-shadow: var(--shadow-xs);
+    transition: transform var(--transition-fast), background-color var(--transition-fast);
+}
+
+.carousel-nav-btn:hover {
+    background: var(--brand-white);
+    transform: translateY(-50%) scale(1.08);
+}
+
+.carousel-nav-btn.prev { left: 10px; }
+.carousel-nav-btn.next { right: 10px; }
+
+.carousel-dots {
+    position: absolute;
+    bottom: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 3;
+    display: flex;
+    gap: 6px;
+    padding: 4px 8px;
+    border-radius: var(--radius-pill);
+    background: rgba(31, 59, 58, 0.55);
+    backdrop-filter: blur(6px);
+}
+
+.carousel-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.50);
+    transition: width var(--transition-fast), background-color var(--transition-fast);
+}
+
+.carousel-dot.active {
+    width: 18px;
+    border-radius: var(--radius-pill);
+    background: var(--brand-gold-hi);
+}
+
 .area-card:hover .area-card-media img {
     transform: scale(1.05);
 }
