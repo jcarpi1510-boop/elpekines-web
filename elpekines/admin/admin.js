@@ -49,8 +49,10 @@ let currentUser = null;
 let staffProfile = null;
 let productsList = [];
 let movementsList = [];
+let staffList = [];
 let unsubProducts = null;
 let unsubMovements = null;
+let unsubStaff = null;
 let cloudinaryConfig = { cloudName: '', uploadPreset: '' };
 
 const $ = (id) => document.getElementById(id);
@@ -105,6 +107,7 @@ function hideLoader() {
 function stopListeners() {
     if (unsubProducts) { unsubProducts(); unsubProducts = null; }
     if (unsubMovements) { unsubMovements(); unsubMovements = null; }
+    if (unsubStaff) { unsubStaff(); unsubStaff = null; }
 }
 
 // ==========================================================================
@@ -128,6 +131,7 @@ async function verifyStaffAccess(user) {
         if (snap.exists() && snap.data().active === true && ['owner', 'admin', 'staff'].includes(snap.data().role)) {
             staffProfile = snap.data();
             $('staffNameBadge').textContent = `${staffProfile.displayName || user.email} (${staffProfile.role})`;
+            if ($('tabBtnStaff')) $('tabBtnStaff').classList.toggle('hidden', staffProfile.role !== 'owner');
             $('loginOverlay').classList.add('hidden');
             $('staffSetupNotice').classList.add('hidden');
             $('adminContent').classList.remove('hidden');
@@ -173,6 +177,114 @@ function startRealtimeSync() {
     }, (err) => {
         console.error('Error escuchando stock_movements:', err);
     });
+
+    if (staffProfile && staffProfile.role === 'owner') {
+        unsubStaff = onSnapshot(collection(db, 'staff'), (snap) => {
+            const rows = [];
+            snap.forEach(d => rows.push({ uid: d.id, ...d.data() }));
+            rows.sort((a, b) => (a.displayName || '').localeCompare(b.displayName || '', 'es'));
+            staffList = rows;
+            renderStaffTable();
+        }, (err) => {
+            console.error('Error escuchando staff:', err);
+        });
+    }
+}
+
+// ==========================================================================
+// GESTIÓN DE EQUIPO / STAFF (EXCLUSIVO OWNER)
+// ==========================================================================
+function renderStaffTable() {
+    const tbody = $('staffTableBody');
+    if (!tbody) return;
+    if (!staffList.length) {
+        tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; padding:24px; color:var(--muted);">Sin miembros registrados.</td></tr>';
+        return;
+    }
+
+    tbody.innerHTML = staffList.map(s => {
+        const isMe = currentUser && s.uid === currentUser.uid;
+        return `
+            <tr>
+                <td>
+                    <strong>${esc(s.displayName)}</strong> ${isMe ? '<small style="color:var(--gold);">(Tú)</small>' : ''}<br>
+                    <small style="color:var(--muted);">${esc(s.email)}</small>
+                </td>
+                <td><span class="pill pill-muted">${esc(s.role)}</span></td>
+                <td>${s.active ? '<span class="pill pill-ok">Activo</span>' : '<span class="pill pill-danger">Pausado</span>'}</td>
+                <td>
+                    ${isMe
+                        ? '<small style="color:var(--muted);">Protegido</small>'
+                        : `<div style="display:flex; gap:6px;">
+                            <button type="button" class="btn btn-outline btn-sm" data-toggle-staff="${esc(s.uid)}">${s.active ? 'Pausar' : 'Activar'}</button>
+                            <button type="button" class="btn btn-outline btn-sm" data-del-staff="${esc(s.uid)}" style="color:var(--danger);"><i class="fa-regular fa-trash-can"></i></button>
+                           </div>`}
+                </td>
+            </tr>
+        `;
+    }).join('');
+
+    tbody.querySelectorAll('[data-toggle-staff]').forEach(btn => {
+        btn.addEventListener('click', async () => {
+            const uid = btn.getAttribute('data-toggle-staff');
+            const member = staffList.find(m => m.uid === uid);
+            if (!member) return;
+            try {
+                await updateDoc(doc(db, 'staff', uid), {
+                    email: member.email,
+                    displayName: member.displayName,
+                    role: member.role,
+                    active: !member.active,
+                    updatedAt: serverTimestamp(),
+                    updatedBy: getActorDisplayName()
+                });
+                showToast(`Acceso de ${member.displayName} ${!member.active ? 'activado' : 'pausado'}.`);
+            } catch (err) {
+                showToast('Error actualizando acceso: ' + err.message, true);
+            }
+        });
+    });
+
+    tbody.querySelectorAll('[data-del-staff]').forEach(btn => {
+        btn.addEventListener('click', async () => {
+            const uid = btn.getAttribute('data-del-staff');
+            const member = staffList.find(m => m.uid === uid);
+            if (!confirm(`¿Revocar el acceso de ${member ? member.displayName : uid}?`)) return;
+            try {
+                await deleteDoc(doc(db, 'staff', uid));
+                showToast('Acceso eliminado.');
+            } catch (err) {
+                showToast('Error eliminando acceso: ' + err.message, true);
+            }
+        });
+    });
+}
+
+async function handleSaveStaff(e) {
+    e.preventDefault();
+    const uid = $('staffUid').value.trim();
+    const displayName = $('staffName').value.trim();
+    const email = $('staffEmail').value.trim();
+    const role = $('staffRole').value;
+    if (!uid || !displayName || !email) {
+        showToast('Completa UID, nombre y correo.', true);
+        return;
+    }
+    try {
+        await setDoc(doc(db, 'staff', uid), {
+            email,
+            displayName,
+            role,
+            active: true,
+            createdAt: serverTimestamp(),
+            updatedAt: serverTimestamp(),
+            updatedBy: getActorDisplayName()
+        });
+        $('staffForm').reset();
+        showToast(`¡${displayName} ya tiene acceso al panel!`);
+    } catch (err) {
+        showToast('Error autorizando usuario: ' + err.message, true);
+    }
 }
 
 // ==========================================================================
@@ -920,8 +1032,8 @@ document.addEventListener('DOMContentLoaded', () => {
         btn.addEventListener('click', () => {
             const target = btn.getAttribute('data-admin-tab');
             document.querySelectorAll('[data-admin-tab]').forEach(b => b.classList.toggle('active', b === btn));
-            ['inventoryTab', 'movementsTab', 'settingsTab'].forEach(id => {
-                $(id).classList.toggle('hidden', id !== target);
+            ['inventoryTab', 'movementsTab', 'settingsTab', 'staffTab'].forEach(id => {
+                if ($(id)) $(id).classList.toggle('hidden', id !== target);
             });
         });
     });
@@ -942,9 +1054,10 @@ document.addEventListener('DOMContentLoaded', () => {
         e.target.value = '';
     });
 
-    // Aviso web y Cloudinary
+    // Aviso web, Cloudinary y Equipo
     $('announcementForm').addEventListener('submit', handleSaveAnnouncement);
     $('cloudinaryForm').addEventListener('submit', handleSaveCloudinary);
+    if ($('staffForm')) $('staffForm').addEventListener('submit', handleSaveStaff);
     $('btnUploadProductPhoto').addEventListener('click', () => $('prodImageFile').click());
     $('prodImageFile').addEventListener('change', (e) => {
         handleProductPhotoUpload(e.target.files[0]);

@@ -257,13 +257,12 @@
             </div>
 
             <div id="staffSetupNotice" class="setup-box hidden">
-                <strong><i class="fa-solid fa-user-shield"></i> Falta autorizar este usuario como Staff</strong>
-                <p style="margin-top:6px;">Iniciaste sesión en Firebase Auth correctamente, pero tu UID aún no está registrado en la colección <code>staff</code> de Firestore:</p>
+                <strong><i class="fa-solid fa-user-shield"></i> Tu cuenta requiere autorización del administrador</strong>
+                <p style="margin-top:6px;">Iniciaste sesión correctamente, pero tu usuario aún no está activado en el equipo. Envía este código <strong>UID</strong> al administrador para que te habilite en 1 clic:</p>
                 <code id="pendingUidCode" class="uid-code"></code>
-                <p>En Firebase Console → Firestore → colección <code>staff</code>, crea un documento con ese ID y campos: <code>email</code>, <code>displayName</code>, <code>role: "owner"</code>, <code>active: true</code>.</p>
                 <div style="display:flex; gap:8px; margin-top:10px; flex-wrap:wrap;">
                     <button type="button" id="btnCopyUid" class="btn btn-primary btn-sm">Copiar UID</button>
-                    <button type="button" id="btnRetryAccess" class="btn btn-outline btn-sm">Ya lo creé, reintentar</button>
+                    <button type="button" id="btnRetryAccess" class="btn btn-outline btn-sm">Ya me autorizaron, entrar</button>
                     <button type="button" id="btnSignOutSetup" class="btn btn-outline btn-sm">Cerrar sesión</button>
                 </div>
             </div>
@@ -301,6 +300,7 @@
                 <button type="button" class="tab-btn active" data-admin-tab="inventoryTab"><i class="fa-solid fa-boxes-stacked"></i> Inventario Pet Shop</button>
                 <button type="button" class="tab-btn" data-admin-tab="movementsTab"><i class="fa-solid fa-clock-rotate-left"></i> Historial de Movimientos</button>
                 <button type="button" class="tab-btn" data-admin-tab="settingsTab"><i class="fa-solid fa-sliders"></i> Aviso y Fotos (Cloudinary)</button>
+                <button type="button" id="tabBtnStaff" class="tab-btn hidden" data-admin-tab="staffTab"><i class="fa-solid fa-users"></i> Equipo / Accesos</button>
             </div>
 
             <!-- TAB 1: INVENTARIO PET SHOP -->
@@ -445,6 +445,59 @@
                     </div>
                 </div>
             </section>
+
+            <!-- TAB 4: EQUIPO / ACCESOS (SOLO OWNER) -->
+            <section id="staffTab" class="hidden">
+                <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap:22px;">
+                    <div class="panel-card" style="margin-bottom:0;">
+                        <h2 style="font-size:1.4rem; margin-bottom:6px;"><i class="fa-solid fa-user-plus" style="color:var(--gold); margin-right:6px;"></i> Autorizar Nuevo Usuario</h2>
+                        <p style="font-size:0.84rem; color:var(--muted); margin-bottom:18px;">Crea el correo/clave en Firebase Auth y pega aquí el UID del colaborador para darle acceso inmediato sin abrir Firestore.</p>
+                        <form id="staffForm">
+                            <div class="form-group">
+                                <label for="staffUid">UID del usuario *</label>
+                                <input type="text" id="staffUid" maxlength="128" class="input-ctrl" placeholder="Ej. uf2ZKuthH1PbJ68qgOO7N2Lm3Im1" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="staffName">Nombre *</label>
+                                <input type="text" id="staffName" maxlength="100" class="input-ctrl" placeholder="Ej. Natalie" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="staffEmail">Correo electrónico *</label>
+                                <input type="email" id="staffEmail" maxlength="160" class="input-ctrl" placeholder="colaborador@gmail.com" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="staffRole">Rol *</label>
+                                <select id="staffRole" class="input-ctrl">
+                                    <option value="staff">Staff (Gestiona inventario y ventas)</option>
+                                    <option value="admin">Admin (Inventario + configuración)</option>
+                                    <option value="owner">Owner (Control total + gestiona equipo)</option>
+                                </select>
+                            </div>
+                            <button type="submit" class="btn btn-gold"><i class="fa-solid fa-user-check"></i> Autorizar Acceso</button>
+                        </form>
+                    </div>
+
+                    <div class="panel-card" style="margin-bottom:0;">
+                        <h2 style="font-size:1.4rem; margin-bottom:6px;">Equipo Autorizado</h2>
+                        <p style="font-size:0.84rem; color:var(--muted); margin-bottom:16px;">Puedes activar, pausar o revocar accesos en tiempo real.</p>
+                        <div class="table-wrap">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Usuario</th>
+                                        <th>Rol</th>
+                                        <th>Estado</th>
+                                        <th>Acción</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="staffTableBody">
+                                    <tr><td colspan="4" style="text-align:center; padding:24px; color:var(--muted);">Cargando equipo...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
         </main>
     </div>
 
@@ -571,6 +624,6 @@
     <div id="toast"><i class="fa-solid fa-circle-check"></i> <span id="toastMsg">Listo</span></div>
 
     <script src="/scripts/catalog-data.js?v=1.1"></script>
-    <script type="module" src="/admin/admin.js?v=6.1"></script>
+    <script type="module" src="/admin/admin.js?v=6.2"></script>
 </body>
 </html>
