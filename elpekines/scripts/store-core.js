@@ -277,20 +277,8 @@
         elements.forEach(el => observer.observe(el));
     }
 
-    async function loadAnnouncementFromPB() {
-        const msgEl = document.getElementById('announcementText');
-        if (!msgEl || typeof window.pb === 'undefined') return;
-        try {
-            const list = await window.pb.collection('content').getList(1, 1, {
-                filter: 'type = "announcement" && active = true',
-                sort: '-order'
-            });
-            if (list.items && list.items.length > 0 && list.items[0].title) {
-                msgEl.textContent = list.items[0].title;
-            }
-        } catch {
-            // Mantiene el aviso oficial por defecto si la colección aún no tiene anuncios o PocketHost está inactivo
-        }
+    function loadAnnouncementFromPB() {
+        // Desactivado mientras PocketHost permanezca inactivo para evitar errores CORS en consola.
     }
 
     window.ElPekines = {

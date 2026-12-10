@@ -1161,15 +1161,54 @@ button {
 
 .product-card-img {
     aspect-ratio: 1 / 1;
-    background: var(--brand-softwhite);
+    background: var(--brand-white);
     position: relative;
     overflow: hidden;
+    padding: 18px;
+    border-bottom: 1px solid rgba(31, 59, 58, 0.06);
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }
 
 .product-card-img img {
     width: 100%;
     height: 100%;
-    object-fit: cover;
+    object-fit: contain;
+    transition: transform 0.45s var(--ease-premium);
+}
+
+.product-card:hover .product-card-img img {
+    transform: scale(1.05);
+}
+
+.product-card-badge {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    z-index: 2;
+    padding: 4px 10px;
+    border-radius: var(--radius-pill);
+    background: var(--brand-aqua-soft);
+    color: var(--brand-ink);
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+}
+
+.product-card-badge.vet {
+    background: var(--brand-pink-soft);
+    color: var(--brand-ink);
+}
+
+.product-card-stock {
+    font-size: 0.75rem;
+    color: var(--success);
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    margin-bottom: 10px;
 }
 
 .product-card-body {
@@ -1359,7 +1398,7 @@ button {
 .site-footer {
     background: var(--brand-ink);
     color: rgba(255, 255, 255, 0.86);
-    padding: 64px 0 28px;
+    padding: 64px 0 88px;
 }
 
 .footer-grid {
@@ -2357,6 +2396,195 @@ button {
         white-space: normal;
     }
     .site-footer {
-        padding-bottom: 84px;
+        padding-bottom: 96px;
+    }
+}
+
+/* ==========================================================================
+   FICHA DE PRODUCTO (PDP ESTILO COMERCIAL BOUTIQUE)
+   ========================================================================== */
+.pdp-grid {
+    display: grid;
+    grid-template-columns: 0.95fr 1.05fr;
+    gap: 40px;
+    align-items: start;
+}
+
+.pdp-gallery-box {
+    background: var(--brand-white);
+    border: 1px solid var(--border-soft);
+    border-radius: var(--radius-lg);
+    padding: 28px;
+    position: relative;
+    aspect-ratio: 1 / 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: zoom-in;
+    box-shadow: var(--shadow-xs);
+}
+
+.pdp-gallery-box img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.pdp-zoom-badge {
+    position: absolute;
+    bottom: 14px;
+    right: 14px;
+    padding: 6px 12px;
+    border-radius: var(--radius-pill);
+    background: rgba(31, 59, 58, 0.82);
+    color: var(--brand-white);
+    font-size: 0.74rem;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.pdp-buybox {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.pdp-brand-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.pdp-title {
+    font-size: clamp(1.65rem, 2.8vw, 2.25rem);
+    line-height: 1.15;
+}
+
+.pdp-price-block {
+    padding: 16px 18px;
+    border-radius: var(--radius-md);
+    background: var(--brand-softwhite);
+    border: 1px solid var(--border-soft);
+}
+
+.pdp-price-main {
+    font-size: 1.55rem;
+    font-weight: 700;
+    color: var(--brand-ink);
+}
+
+.pdp-branch-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 16px;
+    border: 1.5px solid rgba(46, 125, 91, 0.28);
+    border-radius: var(--radius-md);
+    background: #F4FBF7;
+    flex-wrap: wrap;
+}
+
+.pdp-stock-pill {
+    padding: 5px 12px;
+    border-radius: var(--radius-pill);
+    background: var(--success);
+    color: var(--brand-white);
+    font-size: 0.74rem;
+    font-weight: 700;
+}
+
+.pdp-trust-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border-soft);
+}
+
+.pdp-trust-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    font-size: 0.86rem;
+}
+
+.pdp-trust-item i {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: var(--brand-aqua-soft);
+    color: var(--brand-ink);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.pdp-tabs-section {
+    margin-top: 48px;
+    padding-top: 32px;
+    border-top: 1px solid var(--border-soft);
+}
+
+.pdp-tab-bar {
+    display: flex;
+    gap: 24px;
+    border-bottom: 1.5px solid var(--border-soft);
+    margin-bottom: 22px;
+    overflow-x: auto;
+}
+
+.pdp-tab-btn {
+    padding: 10px 4px 12px;
+    font-size: 0.94rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    border-bottom: 3px solid transparent;
+    white-space: nowrap;
+}
+
+.pdp-tab-btn.active {
+    color: var(--brand-ink);
+    border-bottom-color: var(--brand-gold);
+}
+
+.pdp-details-table {
+    width: 100%;
+    max-width: 620px;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+}
+
+.pdp-details-table th,
+.pdp-details-table td {
+    padding: 11px 14px;
+    border-bottom: 1px solid var(--border-soft);
+    text-align: left;
+}
+
+.pdp-details-table th {
+    color: var(--text-muted);
+    font-weight: 600;
+    width: 42%;
+}
+
+.lightbox-img {
+    max-height: 76vh;
+    width: auto;
+    margin: 0 auto;
+    object-fit: contain;
+}
+
+@media (max-width: 860px) {
+    .pdp-grid {
+        grid-template-columns: 1fr;
+        gap: 24px;
+    }
+    .pdp-gallery-box {
+        padding: 18px;
     }
 }
