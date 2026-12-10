@@ -51,6 +51,7 @@ let productsList = [];
 let movementsList = [];
 let unsubProducts = null;
 let unsubMovements = null;
+let cloudinaryConfig = { cloudName: '', uploadPreset: '' };
 
 const $ = (id) => document.getElementById(id);
 
@@ -133,6 +134,7 @@ async function verifyStaffAccess(user) {
             hideLoader();
             startRealtimeSync();
             loadAnnouncement();
+            loadCloudinarySettings();
             return;
         }
     } catch (err) {
@@ -379,11 +381,21 @@ async function adjustStockAtomic(productId, delta, type, reason) {
 // ==========================================================================
 // CREAR / EDITAR / ELIMINAR PRODUCTO
 // ==========================================================================
+function updateProductPreviewImg(val) {
+    const img = $('prodImagePreview');
+    if (!img) return;
+    const v = String(val || '').trim();
+    if (!v) { img.src = '../Logo.png'; return; }
+    img.src = (!v.startsWith('http') && !v.startsWith('/')) ? `../${v}` : v;
+}
+
 function openProductModal(id = null) {
     const form = $('productForm');
     form.reset();
     $('prodId').value = id || '';
     $('productModalTitle').textContent = id ? 'Editar Producto' : 'Nuevo Producto';
+    $('photoUploadStatus').textContent = '';
+    updateProductPreviewImg('');
 
     if (id) {
         const p = productsList.find(x => x.id === id);
@@ -401,6 +413,7 @@ function openProductModal(id = null) {
             $('prodLine').value = p.line || '';
             $('prodStage').value = p.stage || '';
             $('prodImage').value = p.image || '';
+            updateProductPreviewImg(p.image || '');
             $('prodDesc').value = p.short_desc || '';
             $('prodNote').value = p.note || '';
             $('prodActive').checked = p.active !== false;
@@ -755,6 +768,114 @@ async function handleSaveAnnouncement(e) {
 }
 
 // ==========================================================================
+// SUBIDA DIRECTA DE FOTOS CON CLOUDINARY (COMPRESIÓN EN CLIENTE + CDN)
+// ==========================================================================
+async function loadCloudinarySettings() {
+    try {
+        const snap = await getDoc(doc(db, 'site_settings', 'cloudinary'));
+        if (snap.exists()) {
+            const d = snap.data();
+            cloudinaryConfig.cloudName = (d.badge || '').trim();
+            cloudinaryConfig.uploadPreset = (d.text || '').trim();
+            if ($('cldCloudName')) $('cldCloudName').value = cloudinaryConfig.cloudName;
+            if ($('cldUploadPreset')) $('cldUploadPreset').value = cloudinaryConfig.uploadPreset;
+        }
+    } catch (err) {
+        console.warn('No se pudo cargar config Cloudinary:', err);
+    }
+}
+
+async function handleSaveCloudinary(e) {
+    e.preventDefault();
+    const cloudName = $('cldCloudName').value.trim();
+    const uploadPreset = $('cldUploadPreset').value.trim();
+    if (!cloudName || !uploadPreset) {
+        showToast('Ingresa tu Cloud Name y Upload Preset de Cloudinary.', true);
+        return;
+    }
+    try {
+        await setDoc(doc(db, 'site_settings', 'cloudinary'), {
+            badge: cloudName,
+            text: uploadPreset,
+            active: true,
+            updatedAt: serverTimestamp(),
+            updatedBy: getActorDisplayName()
+        });
+        cloudinaryConfig = { cloudName, uploadPreset };
+        showToast('Cloudinary guardado. ¡Ya puedes subir fotos directo desde el panel!');
+    } catch (err) {
+        showToast('Error guardando Cloudinary: ' + err.message, true);
+    }
+}
+
+async function compressImageBeforeUpload(file, maxSide = 1200, quality = 0.86) {
+    return new Promise((resolve) => {
+        const img = new Image();
+        const url = URL.createObjectURL(file);
+        img.onload = () => {
+            URL.revokeObjectURL(url);
+            let { width, height } = img;
+            if (width > maxSide || height > maxSide) {
+                const ratio = Math.min(maxSide / width, maxSide / height);
+                width = Math.round(width * ratio);
+                height = Math.round(height * ratio);
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, width, height);
+            canvas.toBlob((blob) => resolve(blob || file), 'image/webp', quality);
+        };
+        img.onerror = () => { URL.revokeObjectURL(url); resolve(file); };
+        img.src = url;
+    });
+}
+
+async function handleProductPhotoUpload(file) {
+    if (!file) return;
+    if (!cloudinaryConfig.cloudName || !cloudinaryConfig.uploadPreset) {
+        showToast('Primero ingresa tu Cloud Name y Upload Preset en la pestaña "Aviso y Fotos (Cloudinary)".', true);
+        return;
+    }
+
+    const statusEl = $('photoUploadStatus');
+    const btn = $('btnUploadProductPhoto');
+    if (statusEl) statusEl.textContent = 'Optimizando y subiendo...';
+    if (btn) btn.disabled = true;
+
+    try {
+        const optimizedBlob = await compressImageBeforeUpload(file);
+        const fd = new FormData();
+        fd.append('file', optimizedBlob, `producto-${Date.now()}.webp`);
+        fd.append('upload_preset', cloudinaryConfig.uploadPreset);
+        fd.append('folder', 'elpekines-petshop');
+
+        const res = await fetch(`https://api.cloudinary.com/v1_1/${encodeURIComponent(cloudinaryConfig.cloudName)}/image/upload`, {
+            method: 'POST',
+            body: fd
+        });
+        const data = await res.json();
+        if (!res.ok || !data.secure_url) {
+            throw new Error((data.error && data.error.message) || 'Error en Cloudinary');
+        }
+
+        // Insertar optimización automática de entrega (f_auto,q_auto)
+        const optimizedUrl = data.secure_url.replace('/upload/', '/upload/f_auto,q_auto/');
+        $('prodImage').value = optimizedUrl;
+        updateProductPreviewImg(optimizedUrl);
+        if (statusEl) statusEl.textContent = 'Foto subida y optimizada';
+        showToast('Foto subida correctamente. Recuerda presionar "Guardar Producto".');
+    } catch (err) {
+        console.error('Error subiendo a Cloudinary:', err);
+        if (statusEl) statusEl.textContent = 'Error al subir';
+        showToast('No se pudo subir la foto: ' + err.message, true);
+    } finally {
+        if (btn) btn.disabled = false;
+    }
+}
+
+// ==========================================================================
 // INICIALIZACIÓN DE EVENTOS
 // ==========================================================================
 document.addEventListener('DOMContentLoaded', () => {
@@ -821,8 +942,15 @@ document.addEventListener('DOMContentLoaded', () => {
         e.target.value = '';
     });
 
-    // Aviso web
+    // Aviso web y Cloudinary
     $('announcementForm').addEventListener('submit', handleSaveAnnouncement);
+    $('cloudinaryForm').addEventListener('submit', handleSaveCloudinary);
+    $('btnUploadProductPhoto').addEventListener('click', () => $('prodImageFile').click());
+    $('prodImageFile').addEventListener('change', (e) => {
+        handleProductPhotoUpload(e.target.files[0]);
+        e.target.value = '';
+    });
+    $('prodImage').addEventListener('input', (e) => updateProductPreviewImg(e.target.value));
 
     onAuthStateChanged(auth, verifyStaffAccess);
 });

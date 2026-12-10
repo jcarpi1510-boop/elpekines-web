@@ -300,7 +300,7 @@
             <div class="tabs-bar" role="tablist">
                 <button type="button" class="tab-btn active" data-admin-tab="inventoryTab"><i class="fa-solid fa-boxes-stacked"></i> Inventario Pet Shop</button>
                 <button type="button" class="tab-btn" data-admin-tab="movementsTab"><i class="fa-solid fa-clock-rotate-left"></i> Historial de Movimientos</button>
-                <button type="button" class="tab-btn" data-admin-tab="settingsTab"><i class="fa-solid fa-bullhorn"></i> Aviso de la Web</button>
+                <button type="button" class="tab-btn" data-admin-tab="settingsTab"><i class="fa-solid fa-sliders"></i> Aviso y Fotos (Cloudinary)</button>
             </div>
 
             <!-- TAB 1: INVENTARIO PET SHOP -->
@@ -403,25 +403,46 @@
                 </div>
             </section>
 
-            <!-- TAB 3: AVISO DE LA WEB -->
+            <!-- TAB 3: AVISO DE LA WEB & CONFIGURACIÓN CLOUDINARY -->
             <section id="settingsTab" class="hidden">
-                <div class="panel-card" style="max-width:720px;">
-                    <h2 style="font-size:1.4rem; margin-bottom:6px;">Barra de Avisos Superior</h2>
-                    <p style="font-size:0.84rem; color:var(--muted); margin-bottom:20px;">El mensaje que guardes aquí se actualiza al instante en la parte superior de la web pública.</p>
-                    <form id="announcementForm">
-                        <div class="form-group">
-                            <label for="annBadge">Etiqueta corta (Badge)</label>
-                            <input type="text" id="annBadge" maxlength="60" class="input-ctrl" placeholder="Ej. Ñuñoa / Horario Especial / Oferta">
-                        </div>
-                        <div class="form-group">
-                            <label for="annText">Texto del aviso</label>
-                            <input type="text" id="annText" maxlength="300" class="input-ctrl" placeholder="Ej. Atención con agenda previa · Retiro en Los Jardines 22 Local 10" required>
-                        </div>
-                        <div class="check-row">
-                            <label><input type="checkbox" id="annActive" checked> Mostrar barra de avisos en la web</label>
-                        </div>
-                        <button type="submit" class="btn btn-gold"><i class="fa-solid fa-floppy-disk"></i> Guardar Aviso en Vivo</button>
-                    </form>
+                <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap:22px;">
+                    <div class="panel-card" style="margin-bottom:0;">
+                        <h2 style="font-size:1.4rem; margin-bottom:6px;">Barra de Avisos Superior</h2>
+                        <p style="font-size:0.84rem; color:var(--muted); margin-bottom:20px;">El mensaje que guardes aquí se actualiza al instante en la parte superior de la web pública.</p>
+                        <form id="announcementForm">
+                            <div class="form-group">
+                                <label for="annBadge">Etiqueta corta (Badge)</label>
+                                <input type="text" id="annBadge" maxlength="60" class="input-ctrl" placeholder="Ej. Ñuñoa / Horario Especial / Oferta">
+                            </div>
+                            <div class="form-group">
+                                <label for="annText">Texto del aviso</label>
+                                <input type="text" id="annText" maxlength="300" class="input-ctrl" placeholder="Ej. Atención con agenda previa · Retiro en Los Jardines 22 Local 10" required>
+                            </div>
+                            <div class="check-row">
+                                <label><input type="checkbox" id="annActive" checked> Mostrar barra de avisos en la web</label>
+                            </div>
+                            <button type="submit" class="btn btn-gold"><i class="fa-solid fa-floppy-disk"></i> Guardar Aviso en Vivo</button>
+                        </form>
+                    </div>
+
+                    <div class="panel-card" style="margin-bottom:0;">
+                        <h2 style="font-size:1.4rem; margin-bottom:6px;"><i class="fa-solid fa-cloud-arrow-up" style="color:var(--gold); margin-right:6px;"></i> Subida de Fotos (Cloudinary)</h2>
+                        <p style="font-size:0.84rem; color:var(--muted); margin-bottom:18px;">Conecta tu cuenta gratuita de Cloudinary (sin tarjeta) para subir fotos de productos directo desde el celular o PC en 1 clic.</p>
+                        <form id="cloudinaryForm">
+                            <div class="form-group">
+                                <label for="cldCloudName">Cloud Name (Nombre de tu nube)</label>
+                                <input type="text" id="cldCloudName" maxlength="60" class="input-ctrl" placeholder="Ej. dxyz123abc" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="cldUploadPreset">Upload Preset (Modo Unsigned)</label>
+                                <input type="text" id="cldUploadPreset" maxlength="100" class="input-ctrl" placeholder="Ej. elpekines_productos" required>
+                            </div>
+                            <p style="font-size:0.78rem; color:var(--muted); margin-bottom:16px;">
+                                En Cloudinary: <strong>Settings → Upload → Upload presets → Add upload preset</strong> → Signing Mode: <strong>Unsigned</strong>.
+                            </p>
+                            <button type="submit" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i> Guardar Cloudinary</button>
+                        </form>
+                    </div>
                 </div>
             </section>
         </main>
@@ -504,8 +525,21 @@
                 </div>
 
                 <div class="form-group">
-                    <label for="prodImage">Ruta o URL de Imagen</label>
-                    <input type="text" id="prodImage" maxlength="500" class="input-ctrl" placeholder="Ej. assets/IMG_8622.PNG o https://...">
+                    <label for="prodImage">Foto del Producto</label>
+                    <div style="display:flex; gap:14px; align-items:center; flex-wrap:wrap; background:#FAF9F7; border:1.5px dashed var(--border); border-radius:14px; padding:14px; margin-bottom:10px;">
+                        <img id="prodImagePreview" src="../Logo.png" alt="Vista previa" style="width:74px; height:74px; object-fit:contain; background:#fff; border-radius:12px; border:1px solid var(--border); padding:4px;">
+                        <div style="flex:1; min-width:180px;">
+                            <input type="file" id="prodImageFile" accept="image/*" class="hidden">
+                            <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                                <button type="button" id="btnUploadProductPhoto" class="btn btn-primary btn-sm">
+                                    <i class="fa-solid fa-camera"></i> Subir foto desde celular / PC
+                                </button>
+                                <span id="photoUploadStatus" style="font-size:0.78rem; color:var(--muted);"></span>
+                            </div>
+                            <small style="display:block; color:var(--muted); margin-top:6px; font-size:0.74rem;">Se optimiza automáticamente para cargar rápido en celular. También puedes pegar una URL o ruta abajo:</small>
+                        </div>
+                    </div>
+                    <input type="text" id="prodImage" maxlength="500" class="input-ctrl" placeholder="Ej. assets/IMG_8622.PNG o https://res.cloudinary.com/...">
                 </div>
 
                 <div class="form-group">
@@ -537,6 +571,6 @@
     <div id="toast"><i class="fa-solid fa-circle-check"></i> <span id="toastMsg">Listo</span></div>
 
     <script src="/scripts/catalog-data.js?v=1.1"></script>
-    <script type="module" src="/admin/admin.js?v=6.0"></script>
+    <script type="module" src="/admin/admin.js?v=6.1"></script>
 </body>
 </html>
