@@ -1,426 +1,542 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es-CL">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Panel Administrativo - El Pekinés</title>
-    <!-- Fonts -->
+    <title>Panel Administrativo & Inventario — Veterinaria El Pekinés</title>
+    <meta name="robots" content="noindex, nofollow">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap');
-
         :root {
-            --brand-aqua: #9ECED0;
-            --brand-aqua-deep: #7FB4B6;
-            --brand-gold: #C8A86A;
-            --brand-ink: #1F3B3A;
-            --brand-softwhite: #F7F5F2;
-            --luxury-radius: 24px;
-            --font-heading: 'Playfair Display', serif;
-            --font-body: 'Inter', sans-serif;
+            --pink: #F7BDD8;
+            --pink-soft: #FBE8F1;
+            --aqua: #9ECED0;
+            --aqua-deep: #7FB4B6;
+            --aqua-soft: #EEF7F7;
+            --gold: #C8A86A;
+            --gold-hi: #E6D2A2;
+            --ink: #1F3B3A;
+            --muted: #5C6F6E;
+            --softwhite: #F7F5F2;
+            --white: #FFFFFF;
+            --border: rgba(31, 59, 58, 0.11);
+            --success: #2E7D5B;
+            --warn: #C57B14;
+            --danger: #C94A4A;
+            --radius: 16px;
+            --shadow: 0 12px 32px rgba(31, 59, 58, 0.08);
         }
 
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-
-        /* --- MOBILE OPTIMIZATIONS --- */
-        @media (max-width: 600px) {
-            .container { padding: 0 15px; }
-            .admin-nav .container { padding: 0 15px; }
-            .admin-header-section { padding: 25px 0 15px; text-align: center; }
-            .admin-header-section h1 { font-size: 1.8rem; }
-            .section-tabs { 
-                display: grid; 
-                grid-template-columns: 1fr 1fr; 
-                gap: 8px; 
-                border-bottom: none;
-                margin-bottom: 20px;
-            }
-            .tab-btn { 
-                padding: 10px; 
-                border-radius: 12px; 
-                background: #F3F4F6; 
-                font-size: 0.85rem;
-                text-align: center;
-            }
-            .tab-btn.active { background: var(--brand-aqua); color: white; }
-            .tab-btn.active::after { display: none; }
-            .card-premium { padding: 20px; border-radius: 18px; margin-bottom: 25px; }
-            .auth-card { padding: 30px 20px; text-align: center; }
-            .logo-admin-small img { height: 40px; }
-            .admin-header-section h1 { font-size: 1.6rem; }
-        }
-
-        body.admin-body {
-            background-color: var(--brand-softwhite);
-            color: var(--brand-ink);
-            font-family: var(--font-body);
-            -webkit-font-smoothing: antialiased;
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--softwhite);
+            color: var(--ink);
+            line-height: 1.5;
             min-height: 100vh;
         }
-
-        .container { max-width: 1100px; margin: 0 auto; padding: 0 25px; }
-
-        /* --- LOGIN SCREEN --- */
-        #loginOverlay {
-            position: fixed;
-            inset: 0;
-            background: linear-gradient(135deg, #DEEFF0 0%, #F7F5F2 100%);
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            z-index: 9999;
-        }
-
-        .login-card {
-            background: #FFFFFF;
-            width: 100%;
-            max-width: 420px;
-            padding: 50px 40px;
-            border-radius: var(--luxury-radius);
-            box-shadow: 0 25px 60px rgba(158, 206, 208, 0.2);
-            border: 1px solid rgba(200, 168, 106, 0.15);
-            text-align: center;
-        }
-
-        .login-header img { height: 100px; margin-bottom: 25px; }
-        .login-header h2 { font-family: var(--font-heading); font-size: 1.8rem; margin-bottom: 8px; }
-        .login-header p { color: #6B7280; font-size: 0.95rem; margin-bottom: 35px; }
-
-        .form-group { margin-bottom: 25px; text-align: left; }
-        .form-group label {
-            display: block;
-            font-size: 0.8rem;
-            text-transform: uppercase;
-            letter-spacing: 1.5px;
-            font-weight: 600;
-            color: var(--brand-gold);
-            margin-bottom: 10px;
-        }
-
-        .form-group input, .form-group textarea {
-            width: 100%;
-            padding: 16px 20px;
-            background: #FAFAFA;
-            border: 1.5px solid #E5E7EB;
-            border-radius: 16px;
-            font-size: 1rem;
-            font-family: var(--font-body);
-            transition: all 0.3s ease;
-        }
-        .form-group input:focus, .form-group textarea:focus { outline: none; border-color: var(--brand-aqua); box-shadow: 0 0 0 4px rgba(158, 206, 208, 0.1); }
-
-        .btn-gold {
-            background: var(--brand-aqua);
-            color: white;
-            border: none;
-            padding: 18px 30px;
-            border-radius: 18px;
-            font-weight: 600;
-            cursor: pointer;
-            width: 100%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 12px;
-            transition: all 0.3s ease;
-        }
-        .btn-gold:hover:not(:disabled) { background: var(--brand-aqua-deep); transform: translateY(-2px); }
-        .btn-gold:disabled { opacity: 0.7; cursor: not-allowed; }
-
-        /* --- DASHBOARD --- */
-        .admin-nav {
-            background: white;
-            padding: 15px 0;
-            border-bottom: 1px solid rgba(200, 168, 106, 0.1);
-            position: sticky;
-            top: 0;
-            z-index: 1000;
-        }
-        .admin-nav .container { display: flex; justify-content: space-between; align-items: center; }
-        .logo-admin-small { display: flex; align-items: center; gap: 12px; font-family: var(--font-heading); font-weight: 600; text-decoration: none; color: inherit; }
-        .logo-admin-small img { height: 48px; }
-
-        .btn-logout {
-            background: transparent;
-            border: 1.5px solid #F3F4F6;
-            color: #6B7280;
-            padding: 8px 16px;
-            border-radius: 12px;
-            cursor: pointer;
-            transition: all 0.3s;
-        }
-        .btn-logout:hover { border-color: #EF4444; color: #EF4444; }
-
-        .admin-header-section { padding: 40px 0 20px; }
-        .admin-header-section h1 { font-family: var(--font-heading); font-size: 2.22rem; margin-bottom: 8px; }
-
-        .section-tabs { display: flex; gap: 10px; margin-bottom: 30px; border-bottom: 1px solid #E5E7EB; padding-bottom: 1px; }
-        .tab-btn { padding: 12px 25px; border: none; background: none; cursor: pointer; font-weight: 600; color: #6B7280; position: relative; transition: all 0.3s; }
-        .tab-btn.active { color: var(--brand-aqua-deep); }
-        .tab-btn.active::after { content: ''; position: absolute; bottom: -1px; left: 0; right: 0; height: 3px; background: var(--brand-aqua); border-radius: 10px; }
-
-        .card-premium {
-            background: white;
-            border-radius: var(--luxury-radius);
-            padding: 40px;
-            box-shadow: 0 15px 45px rgba(31, 59, 58, 0.05);
-            border: 1px solid rgba(200, 168, 106, 0.08);
-            margin-bottom: 40px;
-        }
-
-        .card-title { font-family: var(--font-heading); font-size: 1.6rem; margin-bottom: 20px; display: flex; align-items: center; gap: 12px; }
-        .card-title i { color: var(--brand-gold); }
-
-        /* --- GESTIÓN DE SERVICIOS --- */
-        .services-editor-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 25px; }
-        .service-editor-card { background: #F9FAFB; border: 1px solid #E5E7EB; border-radius: 20px; padding: 25px; }
-        .service-img-preview-mini { width: 100%; height: 160px; object-fit: cover; border-radius: 14px; margin-bottom: 15px; border: 1px solid #E5E7EB; cursor: pointer; }
-        .service-img-preview-mini:hover { opacity: 0.8; }
-
-        /* --- GALERÍA --- */
-        .admin-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; }
-        .admin-card {
-            background: white;
-            border-radius: 20px;
-            overflow: hidden;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.03);
-            border: 1px solid rgba(200, 168, 106, 0.05);
-            transition: transform 0.4s;
-        }
-        .admin-card:hover { transform: translateY(-8px); }
-        .card-image { height: 200px; position: relative; }
-        .card-image img { width: 100%; height: 100%; object-fit: cover; }
-        .badge-tag { position: absolute; top: 12px; right: 12px; padding: 5px 12px; border-radius: 50px; font-size: 0.7rem; font-weight: 700; color: white; text-transform: uppercase; }
-        .tag-active { background: #10B981; }
-        .tag-inactive { background: #9CA3AF; }
-
-        .card-body { padding: 18px; }
-        .dog-name { display: block; font-family: var(--font-heading); font-size: 1.15rem; margin-bottom: 15px; }
-
-        .action-row { display: flex; gap: 10px; }
-        .btn-sm { flex: 1; padding: 10px; border-radius: 12px; border: 1px solid #F3F4F6; background: #F9FAFB; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 0.8rem; font-weight: 600; transition: all 0.3s; }
-        .btn-toggle:hover { background: #F0F9F9; border-color: var(--brand-aqua); color: var(--brand-aqua-deep); }
-        .btn-delete:hover { background: #FEF2F2; border-color: #F87171; color: #EF4444; }
-
-        .toast {
-            position: fixed;
-            bottom: 30px;
-            left: 50%;
-            transform: translateX(-50%) translateY(100px);
-            background: var(--brand-ink);
-            color: white;
-            padding: 16px 35px;
-            border-radius: 50px;
-            z-index: 10000;
-            transition: transform 0.5s cubic-bezier(0.19, 1, 0.22, 1);
-            display: flex;
-            align-items: center; gap: 12px;
-        }
-        .toast.show { transform: translateX(-50%) translateY(0); }
+        h1, h2, h3 { font-family: 'Playfair Display', Georgia, serif; color: var(--ink); }
+        button { font-family: inherit; cursor: pointer; border: none; background: none; }
+        input, select, textarea { font-family: inherit; }
         .hidden { display: none !important; }
 
-        /* --- ROBUSTNESS OVERLAY --- */
+        /* Loader */
         #globalLoader {
-            position: fixed;
-            inset: 0;
-            background: white;
-            z-index: 10001;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            transition: opacity 0.5s;
+            position: fixed; inset: 0; z-index: 9999;
+            background: var(--softwhite);
+            display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
         }
-        #globalLoader.fade-out { opacity: 0; pointer-events: none; }
-        
-        .loader-spinner {
-            width: 50px;
-            height: 50px;
-            border: 5px solid #F3F4F6;
-            border-top: 5px solid var(--brand-aqua);
-            border-radius: 50%;
-            animation: spin 1s linear infinite;
-            margin-bottom: 20px;
+        .spinner {
+            width: 44px; height: 44px; border-radius: 50%;
+            border: 3.5px solid var(--aqua-soft); border-top-color: var(--gold);
+            animation: spin 0.9s linear infinite;
         }
-        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        @keyframes spin { to { transform: rotate(360deg); } }
 
-        .emergency-btn {
-            position: fixed;
-            bottom: 20px;
-            right: 20px;
-            font-size: 0.75rem;
-            opacity: 0.6;
-            cursor: pointer;
-            z-index: 10002;
-            background: rgba(31, 59, 58, 0.1);
-            border: 1px solid rgba(31, 59, 58, 0.2);
-            color: var(--brand-ink);
-            padding: 8px 12px;
-            border-radius: 10px;
-            transition: all 0.3s;
+        /* Login */
+        #loginOverlay {
+            min-height: 100vh;
+            display: flex; align-items: center; justify-content: center; padding: 20px;
+            background: radial-gradient(circle at 15% 20%, rgba(247, 189, 216, 0.35), transparent 45%),
+                        radial-gradient(circle at 85% 80%, rgba(158, 206, 208, 0.35), transparent 45%),
+                        var(--softwhite);
         }
-        .emergency-btn:hover { opacity: 1; background: white; color: var(--brand-gold); box-shadow: 0 5px 15px rgba(0,0,0,0.1); }
+        .login-card {
+            width: 100%; max-width: 430px; background: var(--white);
+            border-radius: 24px; padding: 40px 32px; box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+        }
+        .login-card img { width: 76px; height: 76px; object-fit: contain; margin: 0 auto 14px; display: block; }
+        .login-card h2 { text-align: center; font-size: 1.75rem; margin-bottom: 6px; }
+        .login-card .sub { text-align: center; font-size: 0.86rem; color: var(--muted); margin-bottom: 26px; }
 
-        .skeleton { background: #eee; animation: skeleton-pulse 1.5s infinite; }
-        @keyframes skeleton-pulse { 0% { opacity: 0.5; } 50% { opacity: 1; } 100% { opacity: 0.5; } }
+        .form-group { margin-bottom: 16px; }
+        .form-group label {
+            display: block; font-size: 0.76rem; font-weight: 700; text-transform: uppercase;
+            letter-spacing: 0.06em; color: var(--ink); margin-bottom: 6px;
+        }
+        .input-ctrl {
+            width: 100%; padding: 11px 14px; border-radius: 12px;
+            border: 1.5px solid var(--border); background: #FAF9F7; font-size: 0.9rem; color: var(--ink);
+            transition: border-color 0.2s, background-color 0.2s;
+        }
+        .input-ctrl:focus { outline: none; border-color: var(--aqua-deep); background: var(--white); }
 
-        @media (max-width: 768px) { .container { padding: 0 20px; } .login-card { padding: 40px 25px; } }
+        /* Buttons */
+        .btn {
+            display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+            padding: 10px 18px; border-radius: 999px; font-size: 0.84rem; font-weight: 600;
+            transition: transform 0.15s, box-shadow 0.2s, background-color 0.2s;
+            white-space: nowrap;
+        }
+        .btn:active { transform: scale(0.97); }
+        .btn-primary { background: var(--ink); color: var(--white); }
+        .btn-primary:hover { background: #294E4D; }
+        .btn-gold { background: linear-gradient(135deg, var(--gold), #B6904B); color: var(--white); box-shadow: 0 8px 20px rgba(200,168,106,0.28); }
+        .btn-outline { background: var(--white); color: var(--ink); border: 1.5px solid var(--border); }
+        .btn-outline:hover { border-color: var(--gold); }
+        .btn-sale { background: #FDECEC; color: var(--danger); border: 1px solid rgba(201,74,74,0.25); padding: 7px 12px; font-size: 0.78rem; }
+        .btn-sale:hover { background: var(--danger); color: var(--white); }
+        .btn-restock { background: #EAF7F0; color: var(--success); border: 1px solid rgba(46,125,91,0.25); padding: 7px 12px; font-size: 0.78rem; }
+        .btn-restock:hover { background: var(--success); color: var(--white); }
+        .btn-sm { padding: 7px 13px; font-size: 0.78rem; }
+
+        /* Top Nav */
+        .admin-nav {
+            position: sticky; top: 0; z-index: 100;
+            background: rgba(255,255,255,0.95); backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border); padding: 12px 0;
+        }
+        .container { width: 100%; max-width: 1280px; margin: 0 auto; padding: 0 20px; }
+        .nav-inner { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+        .brand-mini { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); font-weight: 700; }
+        .brand-mini img { width: 38px; height: 38px; object-fit: contain; }
+        .user-chip {
+            display: inline-flex; align-items: center; gap: 8px;
+            background: var(--aqua-soft); padding: 6px 14px; border-radius: 999px; font-size: 0.78rem; font-weight: 600;
+        }
+
+        /* Header & Tabs */
+        .page-head { padding: 28px 0 18px; display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
+        .page-head h1 { font-size: clamp(1.6rem, 3vw, 2.2rem); }
+        .page-head p { color: var(--muted); font-size: 0.88rem; }
+
+        .tabs-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 22px; }
+        .tab-btn {
+            padding: 10px 18px; border-radius: 999px; background: var(--white);
+            border: 1.5px solid var(--border); font-size: 0.84rem; font-weight: 600; color: var(--muted);
+        }
+        .tab-btn.active { background: var(--ink); color: var(--white); border-color: var(--ink); }
+
+        /* KPIs */
+        .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 22px; }
+        .kpi-card {
+            background: var(--white); border-radius: var(--radius); padding: 18px 20px;
+            border: 1px solid var(--border); box-shadow: 0 4px 14px rgba(31,59,58,0.04);
+        }
+        .kpi-label { font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 700; }
+        .kpi-value { font-size: 1.75rem; font-weight: 700; color: var(--ink); margin-top: 4px; }
+        .kpi-card.warn .kpi-value { color: var(--warn); }
+        .kpi-card.danger .kpi-value { color: var(--danger); }
+
+        /* Panel Card & Toolbar */
+        .panel-card {
+            background: var(--white); border-radius: 20px; padding: 22px;
+            border: 1px solid var(--border); box-shadow: var(--shadow); margin-bottom: 28px;
+        }
+        .toolbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+        .toolbar-group { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+        /* Table */
+        .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 14px; }
+        table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+        th {
+            background: var(--softwhite); text-align: left; padding: 12px 14px;
+            font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted);
+            border-bottom: 1px solid var(--border);
+        }
+        td { padding: 12px 14px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+        tr:last-child td { border-bottom: none; }
+
+        .prod-cell { display: flex; align-items: center; gap: 12px; min-width: 240px; }
+        .prod-thumb {
+            width: 48px; height: 48px; border-radius: 10px; object-fit: contain;
+            background: var(--white); border: 1px solid var(--border); padding: 4px; flex-shrink: 0;
+        }
+        .pill {
+            display: inline-flex; align-items: center; gap: 5px;
+            padding: 4px 10px; border-radius: 999px; font-size: 0.72rem; font-weight: 700;
+        }
+        .pill-ok { background: #EAF7F0; color: var(--success); }
+        .pill-warn { background: #FFF5E5; color: var(--warn); }
+        .pill-danger { background: #FDECEC; color: var(--danger); }
+        .pill-muted { background: #EEF1F1; color: var(--muted); }
+
+        /* Modal */
+        .modal-backdrop {
+            position: fixed; inset: 0; z-index: 2000; background: rgba(31, 59, 58, 0.52);
+            backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center; padding: 16px;
+        }
+        .modal-backdrop.open { display: flex; }
+        .modal-box {
+            width: min(740px, 100%); max-height: 90vh; overflow-y: auto;
+            background: var(--white); border-radius: 22px; padding: 26px; box-shadow: var(--shadow);
+        }
+        .form-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+        .check-row { display: flex; gap: 16px; flex-wrap: wrap; margin: 10px 0 18px; font-size: 0.84rem; font-weight: 600; }
+        .check-row label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+
+        /* Access Setup Notice (cuando falta staff/{uid}) */
+        .setup-box {
+            background: #FFF9EC; border: 1.5px solid var(--gold); border-radius: 16px;
+            padding: 20px; margin-top: 16px; font-size: 0.84rem;
+        }
+        .uid-code {
+            display: block; background: var(--white); border: 1px solid var(--border);
+            padding: 8px 12px; border-radius: 8px; font-family: monospace; margin: 8px 0; word-break: break-all;
+        }
+
+        /* Toast */
+        #toast {
+            position: fixed; bottom: 22px; right: 22px; z-index: 3000;
+            background: var(--ink); color: var(--white); padding: 13px 20px; border-radius: 14px;
+            display: flex; align-items: center; gap: 10px; font-size: 0.85rem; font-weight: 600;
+            box-shadow: var(--shadow); opacity: 0; pointer-events: none; transform: translateY(16px);
+            transition: opacity 0.25s, transform 0.25s;
+        }
+        #toast.show { opacity: 1; transform: translateY(0); }
+        #toast.error { background: var(--danger); }
+
+        @media (max-width: 900px) {
+            .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+            .form-grid-2 { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 560px) {
+            .container { padding: 0 14px; }
+            .panel-card { padding: 16px; }
+            .login-card { padding: 28px 20px; }
+        }
     </style>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/pocketbase/0.21.1/pocketbase.umd.js"></script>
 </head>
-<body class="admin-body">
-
-    <!-- Cargador Global de Robustez -->
+<body>
     <div id="globalLoader">
-        <div class="loader-spinner"></div>
-        <p style="font-family: var(--font-heading); color: var(--brand-ink);">Iniciando Panel Boutique...</p>
+        <div class="spinner"></div>
+        <p style="font-weight:600; color:var(--muted);">Conectando con Firebase...</p>
     </div>
 
-    <!-- Botón de Emergencia (Limpiar Cache Local) -->
-    <button class="emergency-btn" onclick="if(confirm('¿Limpiar datos de sesión y recargar?')) { localStorage.clear(); location.reload(); }">Reset Admin</button>
-
     <!-- LOGIN -->
-    <div id="loginOverlay">
+    <div id="loginOverlay" class="hidden">
         <div class="login-card">
-            <div class="login-header">
-                <img src="../Logo.png" alt="Logo">
-                <h2>Panel Boutique</h2>
-                <p>Gestión de servicios y galería</p>
-            </div>
+            <img src="../Logo.png" alt="Logo El Pekinés">
+            <h2>Panel El Pekinés</h2>
+            <p class="sub">Inventario Pet Shop & Administración (Firebase)</p>
+
             <form id="adminLoginForm">
                 <div class="form-group">
-                    <label>Correo Electrónico</label>
-                    <input type="email" id="adminEmailInput" placeholder="tu@email.com" required>
+                    <label for="adminEmailInput">Correo Electrónico</label>
+                    <input type="email" id="adminEmailInput" class="input-ctrl" placeholder="jcarpi1510@gmail.com" required autocomplete="email">
                 </div>
                 <div class="form-group">
-                    <label>Contraseña</label>
-                    <input type="password" id="adminPassInput" placeholder="••••••••" required>
+                    <label for="adminPassInput">Contraseña</label>
+                    <input type="password" id="adminPassInput" class="input-ctrl" placeholder="••••••••" required autocomplete="current-password">
                 </div>
-                <button type="submit" class="btn-gold" id="btnLogin">
-                    <span id="loginBtnText">Acceder al Panel</span>
-                    <i class="fa-solid fa-spinner fa-spin hidden" id="loginLoader"></i>
+                <button type="submit" id="btnLogin" class="btn btn-gold" style="width:100%; padding:13px;">
+                    <i class="fa-solid fa-lock-open"></i> <span id="loginBtnText">Acceder al Panel</span>
                 </button>
             </form>
+
+            <div style="text-align:center; margin-top:14px;">
+                <button type="button" id="btnResetPassword" style="font-size:0.8rem; color:var(--muted); text-decoration:underline;">
+                    ¿Olvidaste tu contraseña? Enviar recuperación
+                </button>
+            </div>
+
+            <div id="staffSetupNotice" class="setup-box hidden">
+                <strong><i class="fa-solid fa-user-shield"></i> Falta autorizar este usuario como Staff</strong>
+                <p style="margin-top:6px;">Iniciaste sesión en Firebase Auth correctamente, pero tu UID aún no está registrado en la colección <code>staff</code> de Firestore:</p>
+                <code id="pendingUidCode" class="uid-code"></code>
+                <p>En Firebase Console → Firestore → colección <code>staff</code>, crea un documento con ese ID y campos: <code>email</code>, <code>displayName</code>, <code>role: "owner"</code>, <code>active: true</code>.</p>
+                <div style="display:flex; gap:8px; margin-top:10px; flex-wrap:wrap;">
+                    <button type="button" id="btnCopyUid" class="btn btn-primary btn-sm">Copiar UID</button>
+                    <button type="button" id="btnRetryAccess" class="btn btn-outline btn-sm">Ya lo creé, reintentar</button>
+                    <button type="button" id="btnSignOutSetup" class="btn btn-outline btn-sm">Cerrar sesión</button>
+                </div>
+            </div>
         </div>
     </div>
 
-    <!-- MAIN CONTENT -->
+    <!-- ADMIN APP -->
     <div id="adminContent" class="hidden">
         <nav class="admin-nav">
-            <div class="container">
-                <a href="/" class="logo-admin-small"><img src="../Logo.png" alt="Logo"> <span>Admin El Pekinés</span></a>
-                <button id="btnLogout" class="btn-logout">Cerrar Sesión</button>
+            <div class="container nav-inner">
+                <a href="/" class="brand-mini">
+                    <img src="../Logo.png" alt="El Pekinés">
+                    <span>Admin El Pekinés</span>
+                </a>
+                <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                    <span class="user-chip"><i class="fa-solid fa-circle-user"></i> <span id="staffNameBadge">Staff</span></span>
+                    <a href="/petshop.html" target="_blank" rel="noopener" class="btn btn-outline btn-sm"><i class="fa-solid fa-store"></i> Ver Pet Shop</a>
+                    <button type="button" id="btnLogout" class="btn btn-outline btn-sm"><i class="fa-solid fa-right-from-bracket"></i> Salir</button>
+                </div>
             </div>
         </nav>
 
         <main class="container">
-            <header class="admin-header-section">
-                <h1>Panel de Gestión</h1>
-                <p>Controla las fotos y los servicios que ven tus clientes.</p>
+            <header class="page-head">
+                <div>
+                    <h1>Inventario Pet Shop & Gestión</h1>
+                    <p>Sincronizado en tiempo real con Firebase Firestore · Caja presencial SumUp + Catálogo web</p>
+                </div>
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                    <button type="button" id="btnNewProduct" class="btn btn-gold"><i class="fa-solid fa-plus"></i> Nuevo Producto</button>
+                </div>
             </header>
 
-            <div class="section-tabs">
-                <button class="tab-btn active" onclick="switchTab('galleryTab')">Galería de Perritos</button>
-                <button class="tab-btn" onclick="switchTab('servicesTab')">Servicios del Banner</button>
-                <button class="tab-btn" onclick="switchTab('videosTab')">Videos Momentos</button>
-                <button class="tab-btn" onclick="switchTab('heroTab')">Video Principal</button>
+            <div class="tabs-bar" role="tablist">
+                <button type="button" class="tab-btn active" data-admin-tab="inventoryTab"><i class="fa-solid fa-boxes-stacked"></i> Inventario Pet Shop</button>
+                <button type="button" class="tab-btn" data-admin-tab="movementsTab"><i class="fa-solid fa-clock-rotate-left"></i> Historial de Movimientos</button>
+                <button type="button" class="tab-btn" data-admin-tab="settingsTab"><i class="fa-solid fa-bullhorn"></i> Aviso de la Web</button>
             </div>
 
-            <!-- TABS: Galería -->
-            <div id="galleryTab">
-                <section class="card-premium">
-                    <h2 class="card-title"><i class="fa-solid fa-camera-retro"></i> Nueva Foto de Galería</h2>
-                    <form id="uploadForm">
-                        <input type="file" id="imageFile" accept="image/*" style="display: none">
-                        <div style="background: #F9FAFB; border: 2px dashed #E5E7EB; border-radius: 20px; padding: 40px; text-align: center; cursor: pointer; margin-bottom: 25px;" onclick="document.getElementById('imageFile').click()">
-                            <div id="dropZoneContent">
-                                <i class="fa-solid fa-cloud-arrow-up" style="font-size: 2.5rem; color: var(--brand-aqua); margin-bottom: 10px;"></i>
-                                <p>Haz clic para subir una foto a la galería</p>
-                            </div>
-                            <img id="imagePreview" class="hidden" style="max-height: 200px; border-radius: 12px; margin: 0 auto;">
-                        </div>
-                        <button type="submit" class="btn-gold" id="btnUpload">
-                            <span id="btnText">Publicar en Galería</span>
-                            <i class="fa-solid fa-circle-notch fa-spin hidden" id="uploadLoader"></i>
-                        </button>
-                    </form>
-                </section>
-
-                <h2 style="font-family: var(--font-heading); margin-bottom: 25px;">Fotos en Exposición</h2>
-                <div id="galleryAdminGrid" class="admin-grid">
-                    <!-- Skeletons... -->
+            <!-- TAB 1: INVENTARIO PET SHOP -->
+            <section id="inventoryTab">
+                <div class="kpi-grid">
+                    <div class="kpi-card">
+                        <div class="kpi-label">Productos Activos</div>
+                        <div class="kpi-value" id="kpiActive">0</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-label">Unidades en Stock</div>
+                        <div class="kpi-value" id="kpiUnits">0</div>
+                    </div>
+                    <div class="kpi-card warn">
+                        <div class="kpi-label">Alerta Bajo Stock</div>
+                        <div class="kpi-value" id="kpiLow">0</div>
+                    </div>
+                    <div class="kpi-card danger">
+                        <div class="kpi-label">Agotados (Stock 0)</div>
+                        <div class="kpi-value" id="kpiOut">0</div>
+                    </div>
                 </div>
-            </div>
 
-            <!-- TABS: Servicios -->
-            <div id="servicesTab" class="hidden">
-                <section class="card-premium">
-                    <h2 class="card-title"><i class="fa-solid fa-briefcase-medical"></i> Configuración de Servicios</h2>
-                    <p style="margin-bottom: 30px; color: #6B7280;">Estos cambios se reflejan en las 3 tarjetas debajo del banner principal.</p>
-                    
-                    <div class="services-editor-grid" id="servicesEditorContainer">
-                        <!-- Generado por JS -->
-                        <p style="text-align: center; padding: 40px;">Cargando servicios...</p>
-                    </div>
-                </section>
-            </div>
-
-            <!-- TABS: Videos Momentos -->
-            <div id="videosTab" class="hidden">
-                <section class="card-premium">
-                    <h2 class="card-title"><i class="fa-solid fa-clapperboard"></i> Videos Momentos</h2>
-                    <p style="margin-bottom: 30px; color: #6B7280;">Carga los 3 videos verticales para la sección "Momentos en El Pekinés".</p>
-                    
-                    <div class="services-editor-grid" id="videosEditorContainer">
-                        <p style="text-align: center; padding: 40px;">Cargando videos...</p>
-                    </div>
-                </section>
-            </div>
-            <!-- TABS: Hero Video -->
-            <div id="heroTab" class="hidden">
-                <section class="card-premium">
-                    <h2 class="card-title"><i class="fa-solid fa-star"></i> Video del Banner Principal (Hero)</h2>
-                    <p style="margin-bottom: 30px; color: #6B7280;">Este video aparecerá en la parte izquierda del banner principal del Home.</p>
-                    
-                    <div id="heroVideoPreviewContainer" style="margin-bottom: 25px;">
-                        <p style="text-align: center; padding: 20px; background: #f9fafb; border-radius: 12px; border: 1px solid #eee;">Cargando video actual...</p>
-                    </div>
-
-                    <form id="heroUploadForm">
-                        <input type="file" id="heroVideoFile" accept="video/mp4,video/x-m4v,video/*" style="display: none">
-                        <div style="background: #F9FAFB; border: 2px dashed #E5E7EB; border-radius: 20px; padding: 40px; text-align: center; cursor: pointer; margin-bottom: 25px;" onclick="document.getElementById('heroVideoFile').click()">
-                            <div id="heroDropZoneContent">
-                                <i class="fa-solid fa-film" style="font-size: 2.5rem; color: var(--brand-aqua); margin-bottom: 10px;"></i>
-                                <p>Haz clic para subir/reemplazar el video del Hero</p>
-                                <p style="font-size: 0.8rem; color: #9CA3AF; margin-top: 5px;">Recomendado: Video MP4 corto (8-15 seg)</p>
-                            </div>
-                            <video id="heroFilePreview" class="hidden" style="max-height: 200px; border-radius: 12px; margin: 0 auto;" autoplay muted loop></video>
+                <div class="panel-card">
+                    <div class="toolbar">
+                        <div class="toolbar-group" style="flex:1; min-width:240px;">
+                            <input id="invSearch" type="search" class="input-ctrl" style="max-width:300px;" placeholder="Buscar por nombre, SKU o marca...">
+                            <select id="invFilter" class="input-ctrl" style="max-width:190px;">
+                                <option value="all">Todos los estados</option>
+                                <option value="low">Bajo stock</option>
+                                <option value="out">Agotados (0)</option>
+                                <option value="inactive">Ocultos / Inactivos</option>
+                            </select>
                         </div>
-                        <button type="submit" class="btn-gold" id="btnHeroUpload">
-                            <span id="btnHeroText">Actualizar Video Principal</span>
-                            <i class="fa-solid fa-circle-notch fa-spin hidden" id="heroUploadLoader"></i>
+                        <div class="toolbar-group">
+                            <button type="button" id="btnSeedInitial" class="btn btn-outline btn-sm" title="Carga los 10 productos Royal Canin del sitio si aún no están en Firestore">
+                                <i class="fa-solid fa-cloud-arrow-up"></i> Cargar 10 Royal Canin
+                            </button>
+                            <button type="button" id="btnImportCsv" class="btn btn-outline btn-sm">
+                                <i class="fa-solid fa-file-import"></i> Importar CSV
+                            </button>
+                            <button type="button" id="btnExportCsv" class="btn btn-outline btn-sm">
+                                <i class="fa-solid fa-file-excel"></i> Exportar CSV
+                            </button>
+                            <input type="file" id="csvFileInput" accept=".csv,text/csv" class="hidden">
+                        </div>
+                    </div>
+
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Producto / SKU</th>
+                                    <th>Formato</th>
+                                    <th>Precio CLP</th>
+                                    <th>Stock</th>
+                                    <th>Estado Web</th>
+                                    <th>Movimiento Rápido (Caja)</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="inventoryTableBody">
+                                <tr><td colspan="7" style="text-align:center; padding:32px; color:var(--muted);">Cargando inventario desde Firebase...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 2: HISTORIAL DE MOVIMIENTOS -->
+            <section id="movementsTab" class="hidden">
+                <div class="panel-card">
+                    <div class="toolbar">
+                        <div>
+                            <h2 style="font-size:1.35rem;">Trazabilidad de Movimientos</h2>
+                            <p style="font-size:0.82rem; color:var(--muted);">Registro inmutable de ventas presenciales, reposiciones y ajustes.</p>
+                        </div>
+                        <button type="button" id="btnExportMovements" class="btn btn-outline btn-sm">
+                            <i class="fa-solid fa-download"></i> Exportar Movimientos CSV
                         </button>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Fecha y Hora (Chile)</th>
+                                    <th>Producto / SKU</th>
+                                    <th>Tipo</th>
+                                    <th>Cambio</th>
+                                    <th>Stock</th>
+                                    <th>Motivo</th>
+                                    <th>Responsable</th>
+                                </tr>
+                            </thead>
+                            <tbody id="movementsTableBody">
+                                <tr><td colspan="7" style="text-align:center; padding:28px; color:var(--muted);">Sin movimientos registrados aún.</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 3: AVISO DE LA WEB -->
+            <section id="settingsTab" class="hidden">
+                <div class="panel-card" style="max-width:720px;">
+                    <h2 style="font-size:1.4rem; margin-bottom:6px;">Barra de Avisos Superior</h2>
+                    <p style="font-size:0.84rem; color:var(--muted); margin-bottom:20px;">El mensaje que guardes aquí se actualiza al instante en la parte superior de la web pública.</p>
+                    <form id="announcementForm">
+                        <div class="form-group">
+                            <label for="annBadge">Etiqueta corta (Badge)</label>
+                            <input type="text" id="annBadge" maxlength="60" class="input-ctrl" placeholder="Ej. Ñuñoa / Horario Especial / Oferta">
+                        </div>
+                        <div class="form-group">
+                            <label for="annText">Texto del aviso</label>
+                            <input type="text" id="annText" maxlength="300" class="input-ctrl" placeholder="Ej. Atención con agenda previa · Retiro en Los Jardines 22 Local 10" required>
+                        </div>
+                        <div class="check-row">
+                            <label><input type="checkbox" id="annActive" checked> Mostrar barra de avisos en la web</label>
+                        </div>
+                        <button type="submit" class="btn btn-gold"><i class="fa-solid fa-floppy-disk"></i> Guardar Aviso en Vivo</button>
                     </form>
-                </section>
-            </div>
+                </div>
+            </section>
         </main>
     </div>
 
-    <!-- Toast -->
-    <div id="toast" class="toast"><i class="fa-solid fa-check-circle"></i> <span id="toastMsg">Éxito</span></div>
+    <!-- MODAL CREAR / EDITAR PRODUCTO -->
+    <div id="productModal" class="modal-backdrop" aria-hidden="true">
+        <div class="modal-box">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:18px;">
+                <h2 id="productModalTitle">Nuevo Producto</h2>
+                <button type="button" id="closeProductModal" style="font-size:1.3rem; color:var(--muted);"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form id="productForm">
+                <input type="hidden" id="prodId">
+                <div class="form-grid-2">
+                    <div class="form-group">
+                        <label for="prodTitle">Nombre del producto *</label>
+                        <input type="text" id="prodTitle" maxlength="160" class="input-ctrl" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="prodSku">SKU / Código *</label>
+                        <input type="text" id="prodSku" maxlength="60" class="input-ctrl" placeholder="Ej. RC-GI-2KG" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="prodBrand">Marca *</label>
+                        <input type="text" id="prodBrand" maxlength="80" class="input-ctrl" placeholder="Ej. Royal Canin" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="prodFormat">Formato / Peso</label>
+                        <input type="text" id="prodFormat" maxlength="40" class="input-ctrl" placeholder="Ej. 2 kg, 400 g, 390 g">
+                    </div>
+                    <div class="form-group">
+                        <label for="prodSpecies">Especie *</label>
+                        <select id="prodSpecies" class="input-ctrl">
+                            <option value="perros">Perros</option>
+                            <option value="gatos">Gatos</option>
+                            <option value="ambos">Perros y Gatos</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="prodCategory">Categoría *</label>
+                        <select id="prodCategory" class="input-ctrl">
+                            <option value="alimentos-secos">Alimentos Secos</option>
+                            <option value="alimentos-humedos">Alimentos Húmedos</option>
+                            <option value="snacks">Snacks</option>
+                            <option value="higiene">Higiene</option>
+                            <option value="suplementos">Suplementos</option>
+                            <option value="juguetes">Juguetes</option>
+                            <option value="accesorios">Accesorios</option>
+                            <option value="collares-arneses-correas">Collares, Arneses y Correas</option>
+                            <option value="vestuario">Vestuario</option>
+                            <option value="placas">Placas</option>
+                            <option value="veterinarios-autorizados">Veterinarios Autorizados</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="prodPrice">Precio Normal CLP (vacío = Consultar)</label>
+                        <input type="number" id="prodPrice" min="0" max="5000000" step="10" class="input-ctrl" placeholder="Ej. 24990">
+                    </div>
+                    <div class="form-group">
+                        <label for="prodSalePrice">Precio Oferta CLP (opcional)</label>
+                        <input type="number" id="prodSalePrice" min="0" max="5000000" step="10" class="input-ctrl" placeholder="Ej. 21990">
+                    </div>
+                    <div class="form-group">
+                        <label for="prodStock">Stock Actual *</label>
+                        <input type="number" id="prodStock" min="0" max="100000" class="input-ctrl" value="0" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="prodMinStock">Alerta Bajo Stock (mínimo) *</label>
+                        <input type="number" id="prodMinStock" min="0" max="10000" class="input-ctrl" value="2" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="prodLine">Línea nutricional (opcional)</label>
+                        <input type="text" id="prodLine" maxlength="80" class="input-ctrl" placeholder="Ej. Veterinary Nutrition">
+                    </div>
+                    <div class="form-group">
+                        <label for="prodStage">Etapa de vida (opcional)</label>
+                        <input type="text" id="prodStage" maxlength="80" class="input-ctrl" placeholder="Ej. Cachorros, Adultos, 7+">
+                    </div>
+                </div>
 
-    <script>
-        // Fail-safe: Quitar el cargador si algo falla gravemente
-        setTimeout(() => {
-            const loader = document.getElementById('globalLoader');
-            if (loader && !loader.classList.contains('hidden')) {
-                console.warn("⚠️ Aplicando fail-safe: Quitando cargador por tiempo de espera excedido");
-                loader.classList.add('fade-out');
-                setTimeout(() => loader.classList.add('hidden'), 500);
-            }
-        }, 6000);
-    </script>
-    <script src="/scripts/pocketbase-config.js?v=5.0"></script>
-    <script src="/admin/admin.js?v=5.0"></script>
+                <div class="form-group">
+                    <label for="prodImage">Ruta o URL de Imagen</label>
+                    <input type="text" id="prodImage" maxlength="500" class="input-ctrl" placeholder="Ej. assets/IMG_8622.PNG o https://...">
+                </div>
+
+                <div class="form-group">
+                    <label for="prodDesc">Descripción</label>
+                    <textarea id="prodDesc" rows="3" maxlength="1200" class="input-ctrl"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="prodNote">Nota clínica / de tienda (opcional)</label>
+                    <input type="text" id="prodNote" maxlength="600" class="input-ctrl">
+                </div>
+
+                <div class="check-row">
+                    <label><input type="checkbox" id="prodActive" checked> Visible en la web</label>
+                    <label><input type="checkbox" id="prodFeatured"> Destacado</label>
+                    <label><input type="checkbox" id="prodNew"> Novedad</label>
+                    <label><input type="checkbox" id="prodVet"> Recomendado por Veterinaria</label>
+                    <label><input type="checkbox" id="prodRx"> Requiere Receta Médica</label>
+                </div>
+
+                <div style="display:flex; justify-content:flex-end; gap:10px;">
+                    <button type="button" id="cancelProductModal" class="btn btn-outline">Cancelar</button>
+                    <button type="submit" id="saveProductBtn" class="btn btn-gold"><i class="fa-solid fa-floppy-disk"></i> Guardar Producto</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="toast"><i class="fa-solid fa-circle-check"></i> <span id="toastMsg">Listo</span></div>
+
+    <script src="/scripts/catalog-data.js?v=1.1"></script>
+    <script type="module" src="/admin/admin.js?v=6.0"></script>
 </body>
 </html>

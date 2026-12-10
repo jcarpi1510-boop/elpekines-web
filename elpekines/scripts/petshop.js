@@ -112,12 +112,12 @@
                         <img src="${esc(p.image)}" alt="${esc(p.title)}" loading="lazy" onerror="this.src='Logo.png'">
                     </a>
                     <div class="product-card-body">
-                        <span class="product-brand">${esc(p.brand)} · ${esc(p.speciesLabel || '')}</span>
+                        <span class="product-brand">${esc(p.brand)} · ${esc(p.speciesLabel || '')}${p.format ? ` · ${esc(p.format)}` : ''}</span>
                         <h3 class="product-title">
                             <a href="${pdpUrl}">${esc(p.title)}</a>
                         </h3>
-                        <span class="product-card-stock">
-                            <i class="fa-solid fa-circle-check"></i> ${esc(p.stock_status || 'Disponible en tienda')}
+                        <span class="product-card-stock" style="color:${p.in_stock === false ? 'var(--danger)' : 'var(--success)'};">
+                            <i class="fa-solid ${p.in_stock === false ? 'fa-circle-xmark' : 'fa-circle-check'}"></i> ${esc(p.stock_status || 'Disponible en tienda')}
                         </span>
                         <div class="product-price" style="font-size:${price > 0 ? '1.15rem' : '0.88rem'}; color:${price > 0 ? 'var(--brand-ink)' : 'var(--text-muted)'};">
                             ${price > 0
@@ -217,10 +217,16 @@
         }
     }
 
-    document.addEventListener('DOMContentLoaded', () => {
+    function syncFromCatalog() {
         allProducts = Array.isArray(window.ELPEKINES_CATALOG) ? window.ELPEKINES_CATALOG : [];
         populateBrands(allProducts);
-        bindEvents();
         applyFilters();
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        bindEvents();
+        syncFromCatalog();
     });
+
+    window.addEventListener('elpekines:catalog-ready', syncFromCatalog);
 })();

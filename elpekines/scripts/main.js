@@ -65,7 +65,9 @@
                     <div class="product-card-body">
                         <span class="product-brand">${esc(p.brand)} · ${esc(p.speciesLabel || '')}</span>
                         <h3 class="product-title"><a href="${pdpUrl}">${esc(p.title)}</a></h3>
-                        <span class="product-card-stock"><i class="fa-solid fa-circle-check"></i> ${esc(p.stock_status || 'Disponible en tienda')}</span>
+                        <span class="product-card-stock" style="color:${p.in_stock === false ? 'var(--danger)' : 'var(--success)'};">
+                            <i class="fa-solid ${p.in_stock === false ? 'fa-circle-xmark' : 'fa-circle-check'}"></i> ${esc(p.stock_status || 'Disponible en tienda')}
+                        </span>
                         <div class="product-price" style="font-size:${finalPrice > 0 ? '1.12rem' : '0.86rem'}; color:${finalPrice > 0 ? 'var(--brand-ink)' : 'var(--text-muted)'};">
                             ${finalPrice > 0 ? fmt(finalPrice) : 'Precio en tienda · Consultar'}
                         </div>
@@ -88,13 +90,19 @@
         });
     }
 
-    document.addEventListener('DOMContentLoaded', () => {
+    function refreshFromCatalog() {
         cachedProducts = Array.isArray(window.ELPEKINES_CATALOG) ? window.ELPEKINES_CATALOG : [];
+        renderProductShowcase(currentTab);
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
         const gSec = document.getElementById('gallerySection');
         const mSec = document.getElementById('momentsSection');
         if (gSec) gSec.style.display = 'none';
         if (mSec) mSec.style.display = 'none';
         initShowcaseTabs();
-        renderProductShowcase(currentTab);
+        refreshFromCatalog();
     });
+
+    window.addEventListener('elpekines:catalog-ready', refreshFromCatalog);
 })();

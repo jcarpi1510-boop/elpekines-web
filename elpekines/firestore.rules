@@ -1,0 +1,427 @@
+rules_version = '2';
+
+// ============================================================================
+// Assumed Data Model — Veterinaria & Pet Shop El Pekinés (Standard Edition)
+// ============================================================================
+//
+// Collection: staff
+// Document ID: {uid} (Firebase Auth UID, 1..128 chars)
+// Access:
+//   - get: Self (request.auth.uid == uid) or active owner
+//   - list: Active owner only (protects staff email/profile PII)
+//   - create, update: Active owner only (no self-registration / no self-escalation;
+//     owner cannot demote or deactivate themselves to prevent lockout)
+//   - delete: Active owner only, excluding self (prevents zero-owner lockout)
+// Fields:
+//   - email: string (required, valid email format, 3..160 chars) [PII]
+//   - role: string (required, enum: 'owner' | 'admin' | 'staff')
+//   - active: bool (required)
+//   - displayName: string (required, 1..100 chars)
+//   - createdAt: timestamp (optional, immutable once set)
+//   - updatedAt: timestamp (optional)
+//   - updatedBy: string (optional, 0..120 chars)
+//
+// Collection: products
+// Document ID: {productId} (slug or auto-ID, 1..120 chars)
+// Access:
+//   - read: Active staff (all docs) OR public ONLY when resource.data.active == true
+//   - create, update, delete: Active staff only
+// Fields:
+//   - sku: string (required, 1..60 chars)
+//   - title: string (required, 1..160 chars)
+//   - brand: string (required, 1..80 chars)
+//   - line: string (optional, 0..80 chars)
+//   - species: string (required, enum: 'perros' | 'gatos' | 'ambos')
+//   - speciesLabel: string (optional, 0..30 chars)
+//   - stage: string (optional, 0..80 chars)
+//   - category: string (required, 1..60 chars)
+//   - categoryLabel: string (optional, 0..60 chars)
+//   - format: string (optional, 0..40 chars)
+//   - price: null | number (optional, 0..5000000 CLP)
+//   - sale_price: null | number (optional, 0..5000000 CLP)
+//   - stock: int (required, 0..100000)
+//   - min_stock: int (required, 0..10000)
+//   - stock_status: string (optional, 0..50 chars)
+//   - in_stock: bool (required)
+//   - active: bool (required)
+//   - featured: bool (optional)
+//   - is_new: bool (optional)
+//   - vet_recommended: bool (optional)
+//   - requires_prescription: bool (optional)
+//   - image: string (optional, 0..500 chars; empty, safe relative path, or http/https URL)
+//   - short_desc: string (optional, 0..1200 chars)
+//   - benefits: list<string> (optional, max 12 items, each string <= 300 chars)
+//   - note: string (optional, 0..600 chars)
+//   - createdAt: timestamp (optional, immutable once set)
+//   - updatedAt: timestamp (optional)
+//   - updatedBy: string (optional, 0..120 chars; prefer displayName/UID, avoid PII)
+//
+// Collection: stock_movements
+// Document ID: {movementId} (auto-ID)
+// Access:
+//   - read: Active staff only (supports orderBy('createdAt', 'desc') & filters)
+//   - create: Active staff only, with strict accounting & actor identity checks
+//   - update, delete: Always denied (strictly append-only immutable audit trail)
+// Fields:
+//   - productId: string (required, 1..120 chars)
+//   - sku: string (required, 1..60 chars)
+//   - productTitle: string (required, 1..160 chars)
+//   - type: string (required, enum: 'sale_pos' | 'restock' | 'adjustment' | 'initial')
+//   - delta: int (required, != 0, -10000..10000; sign aligned with type)
+//   - previousStock: int (required, 0..100000)
+//   - newStock: int (required, 0..100000, must equal previousStock + delta)
+//   - reason: string (optional, 0..300 chars)
+//   - actorUid: string (required, must equal request.auth.uid)
+//   - actorEmail: string (required, must equal request.auth.token.email)
+//   - createdAt: timestamp (required, must equal request.time / serverTimestamp())
+//
+// Collection: site_settings
+// Document ID: {docId} (e.g., 'announcement', 1..60 chars)
+// Access:
+//   - read: Public (site-wide non-PII announcement banners & settings)
+//   - create, update, delete: Active staff only
+// Fields:
+//   - text: string (required, 0..300 chars)
+//   - badge: string (optional, 0..60 chars)
+//   - active: bool (required)
+//   - updatedAt: timestamp (optional)
+//   - updatedBy: string (optional, 0..120 chars; prefer displayName/UID, avoid PII)
+//
+// ============================================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ========================================================================
+    // Authentication & RBAC Helper Functions
+    // ========================================================================
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isSelf(uid) {
+      return isAuthenticated() && request.auth.uid == uid;
+    }
+
+    function hasActiveStaffRole(staffData, allowedRoles) {
+      return staffData is map
+        && 'active' in staffData
+        && staffData.active == true
+        && 'role' in staffData
+        && staffData.role in allowedRoles;
+    }
+
+    // Active staff member ('owner', 'admin', or 'staff') verified strictly
+    // against the authoritative staff/{uid} record in Firestore.
+    function isStaff() {
+      return isAuthenticated()
+        && exists(/databases/$(database)/documents/staff/$(request.auth.uid))
+        && hasActiveStaffRole(
+          get(/databases/$(database)/documents/staff/$(request.auth.uid)).data,
+          ['owner', 'admin', 'staff']
+        );
+    }
+
+    // Active owner verified strictly against staff/{uid}.
+    function isOwner() {
+      return isAuthenticated()
+        && exists(/databases/$(database)/documents/staff/$(request.auth.uid))
+        && hasActiveStaffRole(
+          get(/databases/$(database)/documents/staff/$(request.auth.uid)).data,
+          ['owner']
+        );
+    }
+
+    // ========================================================================
+    // Generic Schema & Field Validation Helpers
+    // ========================================================================
+
+    function hasRequiredFields(data, fields) {
+      return data.keys().hasAll(fields);
+    }
+
+    function hasOnlyAllowedFields(data, fields) {
+      return data.keys().hasOnly(fields);
+    }
+
+    function validStringLength(data, field, minLen, maxLen) {
+      return data[field] is string
+        && data[field].size() >= minLen
+        && data[field].size() <= maxLen;
+    }
+
+    function isValidOptionalString(data, field, minLen, maxLen) {
+      return !(field in data)
+        || (data[field] is string
+            && data[field].size() >= minLen
+            && data[field].size() <= maxLen);
+    }
+
+    function isValidOptionalBool(data, field) {
+      return !(field in data) || data[field] is bool;
+    }
+
+    function isValidOptionalTimestamp(data, field) {
+      return !(field in data) || data[field] is timestamp;
+    }
+
+    function isValidOptionalPrice(data, field) {
+      return !(field in data)
+        || data[field] == null
+        || (data[field] is number && data[field] >= 0 && data[field] <= 5000000);
+    }
+
+    function isValidEmail(email) {
+      return email is string
+        && email.size() >= 3
+        && email.size() <= 160
+        && email.matches('^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$');
+    }
+
+    // Allows empty string, http(s) URLs, or clean relative asset paths
+    // (blocks javascript:, data:, vbscript:, control chars/newlines, HTML chars,
+    // and '..' path traversal).
+    function isValidImagePath(value) {
+      return value is string
+        && value.size() <= 500
+        && (value == ''
+            || value.matches('^https?://[^\\s<>"\']+$')
+            || (value.matches('^[^:\\r\\n<>"\'\\\\]+$')
+                && !value.matches('.*\\.\\..*')));
+    }
+
+    function isValidStringListItem(items, idx, maxItemLen) {
+      return items.size() <= idx
+        || (items[idx] is string && items[idx].size() <= maxItemLen);
+    }
+
+    // Deep inspection of benefits list (max 12 items, each string <= 300 chars)
+    function isValidBenefitsList(items) {
+      return items is list
+        && items.size() <= 12
+        && isValidStringListItem(items, 0, 300)
+        && isValidStringListItem(items, 1, 300)
+        && isValidStringListItem(items, 2, 300)
+        && isValidStringListItem(items, 3, 300)
+        && isValidStringListItem(items, 4, 300)
+        && isValidStringListItem(items, 5, 300)
+        && isValidStringListItem(items, 6, 300)
+        && isValidStringListItem(items, 7, 300)
+        && isValidStringListItem(items, 8, 300)
+        && isValidStringListItem(items, 9, 300)
+        && isValidStringListItem(items, 10, 300)
+        && isValidStringListItem(items, 11, 300);
+    }
+
+    // Protects immutable fields (e.g., createdAt) from modification or deletion
+    // once present on an existing document.
+    function isImmutableFieldPreserved(field) {
+      return !(field in resource.data)
+        || (field in request.resource.data
+            && request.resource.data[field] == resource.data[field]);
+    }
+
+    // ========================================================================
+    // Domain Validators (Applied to BOTH create and update)
+    // ========================================================================
+
+    function isValidStaff(data) {
+      return hasOnlyAllowedFields(data, [
+          'email', 'role', 'active', 'displayName',
+          'createdAt', 'updatedAt', 'updatedBy'
+        ])
+        && hasRequiredFields(data, ['email', 'role', 'active', 'displayName'])
+        && isValidEmail(data.email)
+        && data.role is string
+        && data.role in ['owner', 'admin', 'staff']
+        && data.active is bool
+        && validStringLength(data, 'displayName', 1, 100)
+        && isValidOptionalTimestamp(data, 'createdAt')
+        && isValidOptionalTimestamp(data, 'updatedAt')
+        && isValidOptionalString(data, 'updatedBy', 0, 120);
+    }
+
+    function isValidProduct(data) {
+      return hasOnlyAllowedFields(data, [
+          'sku', 'title', 'brand', 'line', 'species', 'speciesLabel',
+          'stage', 'category', 'categoryLabel', 'format',
+          'price', 'sale_price', 'stock', 'min_stock', 'stock_status',
+          'in_stock', 'active', 'featured', 'is_new',
+          'vet_recommended', 'requires_prescription',
+          'image', 'short_desc', 'benefits', 'note',
+          'createdAt', 'updatedAt', 'updatedBy'
+        ])
+        && hasRequiredFields(data, [
+          'sku', 'title', 'brand', 'species', 'category',
+          'stock', 'min_stock', 'active', 'in_stock'
+        ])
+        && validStringLength(data, 'sku', 1, 60)
+        && validStringLength(data, 'title', 1, 160)
+        && validStringLength(data, 'brand', 1, 80)
+        && isValidOptionalString(data, 'line', 0, 80)
+        && data.species is string
+        && data.species in ['perros', 'gatos', 'ambos']
+        && isValidOptionalString(data, 'speciesLabel', 0, 30)
+        && isValidOptionalString(data, 'stage', 0, 80)
+        && validStringLength(data, 'category', 1, 60)
+        && isValidOptionalString(data, 'categoryLabel', 0, 60)
+        && isValidOptionalString(data, 'format', 0, 40)
+        && isValidOptionalPrice(data, 'price')
+        && isValidOptionalPrice(data, 'sale_price')
+        && data.stock is int && data.stock >= 0 && data.stock <= 100000
+        && data.min_stock is int && data.min_stock >= 0 && data.min_stock <= 10000
+        && isValidOptionalString(data, 'stock_status', 0, 50)
+        && data.in_stock is bool
+        && data.active is bool
+        && isValidOptionalBool(data, 'featured')
+        && isValidOptionalBool(data, 'is_new')
+        && isValidOptionalBool(data, 'vet_recommended')
+        && isValidOptionalBool(data, 'requires_prescription')
+        && (!('image' in data) || isValidImagePath(data.image))
+        && isValidOptionalString(data, 'short_desc', 0, 1200)
+        && (!('benefits' in data) || isValidBenefitsList(data.benefits))
+        && isValidOptionalString(data, 'note', 0, 600)
+        && isValidOptionalTimestamp(data, 'createdAt')
+        && isValidOptionalTimestamp(data, 'updatedAt')
+        && isValidOptionalString(data, 'updatedBy', 0, 120);
+    }
+
+    function isValidMovementDelta(movementType, delta) {
+      return delta is int
+        && delta != 0
+        && delta >= -10000
+        && delta <= 10000
+        && ((movementType == 'sale_pos' && delta < 0)
+            || (movementType == 'restock' && delta > 0)
+            || (movementType == 'initial' && delta > 0)
+            || (movementType == 'adjustment'));
+    }
+
+    function isValidStockMovement(data) {
+      return hasOnlyAllowedFields(data, [
+          'productId', 'sku', 'productTitle', 'type',
+          'delta', 'previousStock', 'newStock', 'reason',
+          'actorUid', 'actorEmail', 'createdAt'
+        ])
+        && hasRequiredFields(data, [
+          'productId', 'sku', 'productTitle', 'type',
+          'delta', 'previousStock', 'newStock',
+          'actorUid', 'actorEmail', 'createdAt'
+        ])
+        && validStringLength(data, 'productId', 1, 120)
+        && validStringLength(data, 'sku', 1, 60)
+        && validStringLength(data, 'productTitle', 1, 160)
+        && data.type is string
+        && data.type in ['sale_pos', 'restock', 'adjustment', 'initial']
+        && isValidMovementDelta(data.type, data.delta)
+        && data.previousStock is int
+        && data.previousStock >= 0
+        && data.previousStock <= 100000
+        && data.newStock is int
+        && data.newStock >= 0
+        && data.newStock <= 100000
+        && data.newStock == data.previousStock + data.delta
+        && isValidOptionalString(data, 'reason', 0, 300)
+        && data.actorUid is string
+        && data.actorUid == request.auth.uid
+        && data.actorEmail is string
+        && 'email' in request.auth.token
+        && data.actorEmail == request.auth.token.email
+        && data.createdAt is timestamp
+        && data.createdAt == request.time;
+    }
+
+    function isValidSiteSetting(data) {
+      return hasOnlyAllowedFields(data, [
+          'text', 'badge', 'active', 'updatedAt', 'updatedBy'
+        ])
+        && hasRequiredFields(data, ['text', 'active'])
+        && validStringLength(data, 'text', 0, 300)
+        && isValidOptionalString(data, 'badge', 0, 60)
+        && data.active is bool
+        && isValidOptionalTimestamp(data, 'updatedAt')
+        && isValidOptionalString(data, 'updatedBy', 0, 120);
+    }
+
+    // ========================================================================
+    // Collection Rules
+    // ========================================================================
+
+    // 1. Authorized Staff Profiles (RBAC Authority & PII Protected)
+    match /staff/{uid} {
+      // Authenticated users can only fetch their own staff profile to verify
+      // access; active owners can fetch and list all staff records.
+      allow get: if isSelf(uid) || isOwner();
+      allow list: if isOwner();
+
+      // Only an active owner may create staff profiles (prevents self-elevation).
+      allow create: if isOwner()
+        && uid.size() >= 1
+        && uid.size() <= 128
+        && isValidStaff(request.resource.data);
+
+      // Only an active owner may update staff profiles.
+      // Protects createdAt immutability and prevents an owner from accidentally
+      // demoting or deactivating their own account.
+      allow update: if isOwner()
+        && isValidStaff(request.resource.data)
+        && isImmutableFieldPreserved('createdAt')
+        && (request.auth.uid != uid
+            || (request.resource.data.role == 'owner'
+                && request.resource.data.active == true));
+
+      // Only an active owner may delete other staff profiles (cannot delete self).
+      allow delete: if isOwner() && request.auth.uid != uid;
+    }
+
+    // 2. Pet Shop Product Catalog & In-Store Inventory
+    match /products/{productId} {
+      // Active staff can read/list all products (including inactive/drafts).
+      // Public visitors can only read/list products explicitly marked active == true.
+      allow read: if isStaff() || resource.data.active == true;
+
+      allow create: if isStaff()
+        && productId.size() >= 1
+        && productId.size() <= 120
+        && isValidProduct(request.resource.data);
+
+      allow update: if isStaff()
+        && isValidProduct(request.resource.data)
+        && isImmutableFieldPreserved('createdAt');
+
+      allow delete: if isStaff();
+    }
+
+    // 3. Immutable Inventory Audit Trail (POS Sales, Restocks, Adjustments)
+    match /stock_movements/{movementId} {
+      allow read: if isStaff();
+
+      allow create: if isStaff()
+        && isValidStockMovement(request.resource.data);
+
+      // Append-only audit trail: updates and deletions are strictly forbidden.
+      allow update, delete: if false;
+    }
+
+    // 4. Editable Site Settings & Storefront Banners (Non-PII Public Data)
+    match /site_settings/{docId} {
+      allow read: if true;
+
+      allow create: if isStaff()
+        && docId.size() >= 1
+        && docId.size() <= 60
+        && isValidSiteSetting(request.resource.data);
+
+      allow update: if isStaff()
+        && isValidSiteSetting(request.resource.data);
+
+      allow delete: if isStaff();
+    }
+
+    // 5. Explicit Default Deny for All Other Collections & Subcollections
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

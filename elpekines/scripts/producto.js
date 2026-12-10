@@ -68,15 +68,15 @@
                     </div>
 
                     <!-- Indicador de Sucursal / Disponibilidad -->
-                    <div class="pdp-branch-card">
+                    <div class="pdp-branch-card" style="${product.in_stock === false ? 'border-color:rgba(201,74,74,0.35); background:#FDF4F4;' : ''}">
                         <div style="display:flex; align-items:center; gap:10px;">
-                            <i class="fa-solid fa-store" style="color:var(--success); font-size:1.15rem;"></i>
+                            <i class="fa-solid fa-store" style="color:${product.in_stock === false ? 'var(--danger)' : 'var(--success)'}; font-size:1.15rem;"></i>
                             <div>
                                 <strong style="display:block; font-size:0.88rem; color:var(--brand-ink);">Sucursal Ñuñoa — Los Jardines 22 Local 10</strong>
-                                <small style="color:var(--text-muted); font-size:0.78rem;">Retiro presencial inmediato en horario de atención</small>
+                                <small style="color:var(--text-muted); font-size:0.78rem;">${product.in_stock === false ? 'Consúltanos por fecha de reposición en WhatsApp' : 'Retiro presencial inmediato en horario de atención'}</small>
                             </div>
                         </div>
-                        <span class="pdp-stock-pill">${esc(product.stock_status || 'Disponible en tienda')}</span>
+                        <span class="pdp-stock-pill" style="${product.in_stock === false ? 'background:var(--danger);' : ''}">${esc(product.stock_status || 'Disponible en tienda')}</span>
                     </div>
 
                     <!-- CTA Principal -->
@@ -139,6 +139,7 @@
                             <tr><th>Especie</th><td>${esc(product.speciesLabel)}</td></tr>
                             <tr><th>Etapa de vida</th><td>${esc(product.stage)}</td></tr>
                             <tr><th>Categoría</th><td>${esc(product.categoryLabel)}</td></tr>
+                            ${product.format ? `<tr><th>Formato / Peso</th><td>${esc(product.format)}</td></tr>` : ''}
                             <tr><th>Referencia / SKU</th><td>${esc(product.sku)}</td></tr>
                             <tr><th>Modalidad de compra</th><td>Presencial en Los Jardines 22 Local 10, Ñuñoa</td></tr>
                         </tbody>
@@ -208,4 +209,5 @@
     }
 
     document.addEventListener('DOMContentLoaded', renderProduct);
+    window.addEventListener('elpekines:catalog-ready', renderProduct);
 })();
