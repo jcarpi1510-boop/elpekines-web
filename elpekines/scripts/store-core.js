@@ -182,6 +182,41 @@
         drawer.classList.remove('open');
         drawer.setAttribute('aria-hidden', 'true');
         document.body.style.overflow = '';
+        // Resetear submenús del drawer multinivel si existen
+        const root = drawer.querySelector('[data-drawer-level="root"]');
+        if (root) {
+            drawer.querySelectorAll('[data-drawer-level]').forEach(el => {
+                el.classList.toggle('hidden', el !== root);
+            });
+        }
+    }
+
+    function initMultilevelDrawer() {
+        const drawer = document.getElementById('mobileDrawer');
+        if (!drawer) return;
+        const levels = drawer.querySelectorAll('[data-drawer-level]');
+        if (!levels.length) return;
+
+        const showLevel = (name) => {
+            levels.forEach(el => {
+                el.classList.toggle('hidden', el.getAttribute('data-drawer-level') !== name);
+            });
+            const vp = drawer.querySelector('.petshop-drawer-viewport');
+            if (vp) vp.scrollTop = 0;
+        };
+
+        drawer.querySelectorAll('[data-open-sublevel]').forEach(btn => {
+            btn.addEventListener('click', () => showLevel(btn.getAttribute('data-open-sublevel')));
+        });
+
+        drawer.querySelectorAll('[data-back-root]').forEach(btn => {
+            btn.addEventListener('click', () => showLevel('root'));
+        });
+
+        // Al hacer clic en un filtro dentro del drawer, cerrar suavemente
+        drawer.querySelectorAll('a[data-close-on-click]').forEach(a => {
+            a.addEventListener('click', () => closeMobileDrawer());
+        });
     }
 
     function openCartDrawer() {
@@ -413,6 +448,7 @@
 
     document.addEventListener('DOMContentLoaded', () => {
         initHeaderAndDrawers();
+        initMultilevelDrawer();
         initWhatsAppWidget();
         initRevealAnimations();
         initInteractive360Videos();

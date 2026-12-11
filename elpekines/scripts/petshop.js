@@ -1,18 +1,38 @@
 /* ==========================================================================
-   EL PEKINÉS — PET SHOP (CATÁLOGO REAL CON TARJETAS COMERCIALES Y FILTROS)
-   Lee el catálogo verificado `window.ELPEKINES_CATALOG` sin errores CORS.
+   EL PEKINÉS — PET SHOP (CATÁLOGO REAL CON FILTROS INSTANTÁNEOS Y MENÚ)
+   Sincronizado con Firestore (`firebase-catalog.js`) y respaldo local.
    ========================================================================== */
 
 (function () {
     const PAGE_SIZE = 12;
+    const FOOD_GROUP_CATS = ['alimentos-secos', 'alimentos-humedos', 'snacks'];
+    const FARMACIA_CATS = ['suplementos', 'veterinarios-autorizados'];
+
+    const CATEGORY_LABELS = {
+        'alimentos-secos': 'Alimentos Secos',
+        'alimentos-humedos': 'Alimentos Húmedos',
+        'snacks': 'Snacks y Sazonadores',
+        'higiene': 'Higiene y Grooming',
+        'suplementos': 'Suplementos',
+        'juguetes': 'Juguetes',
+        'accesorios': 'Accesorios',
+        'collares-arneses-correas': 'Collares, Arneses y Correas',
+        'vestuario': 'Vestuario',
+        'placas': 'Placas',
+        'veterinarios-autorizados': 'Veterinarios Autorizados'
+    };
+
     let allProducts = [];
     let state = {
         q: '',
         species: '',
         category: '',
+        group: '',
         brand: '',
         maxPrice: 0,
         offersOnly: false,
+        vetOnly: false,
+        newOnly: false,
         sort: 'featured',
         page: 1
     };
@@ -32,20 +52,181 @@
             const b = (p.brand || '').trim();
             if (b) counts[b] = (counts[b] || 0) + 1;
         });
-        const brands = Object.keys(counts).sort();
+        const brands = Object.keys(counts).sort((a, b) => a.localeCompare(b, 'es'));
+        if (state.brand && !counts[state.brand]) {
+            brands.push(state.brand);
+            brands.sort((a, b) => a.localeCompare(b, 'es'));
+        }
         select.innerHTML = '<option value="">Todas las marcas</option>' +
-            brands.map(b => `<option value="${window.ElPekines.escapeHtml(b)}">${window.ElPekines.escapeHtml(b)} (${counts[b]})</option>`).join('');
+            brands.map(b => {
+                const countText = counts[b] ? ` (${counts[b]})` : '';
+                return `<option value="${window.ElPekines.escapeHtml(b)}">${window.ElPekines.escapeHtml(b)}${countText}</option>`;
+            }).join('');
+        select.value = state.brand;
+    }
+
+    function syncUrlFromState() {
+        const params = new URLSearchParams();
+        if (state.q) params.set('q', state.q);
+        if (state.species) params.set('especie', state.species);
+        if (state.category) params.set('categoria', state.category);
+        if (state.group) params.set('grupo', state.group);
+        if (state.brand) params.set('marca', state.brand);
+        if (state.offersOnly) params.set('ofertas', '1');
+        if (state.vetOnly) params.set('vet', '1');
+        if (state.newOnly) params.set('novedades', '1');
+        const qs = params.toString();
+        const nextUrl = qs ? `${window.location.pathname}?${qs}` : window.location.pathname;
+        try {
+            window.history.replaceState(null, '', nextUrl);
+        } catch {
+            // Ignorar si el navegador restringe history.replaceState (ej. file://)
+        }
+    }
+
+    function syncUIFromState() {
+        const searchInput = document.getElementById('shopSearchInput');
+        const headerSearch = document.getElementById('headerSearchInput');
+        const cat = document.getElementById('filterCategory');
+        const brand = document.getElementById('filterBrand');
+        const maxP = document.getElementById('filterMaxPrice');
+        const offers = document.getElementById('filterOffersOnly');
+        const sort = document.getElementById('shopSortSelect');
+
+        if (searchInput && searchInput.value !== state.q) searchInput.value = state.q;
+        if (headerSearch && document.activeElement !== headerSearch) headerSearch.value = state.q;
+        if (cat) cat.value = state.category;
+        if (brand) brand.value = state.brand;
+        if (maxP) maxP.value = state.maxPrice > 0 ? String(state.maxPrice) : '';
+        if (offers) offers.checked = state.offersOnly;
+        if (sort) sort.value = state.sort;
+
+        document.querySelectorAll('.species-pill[data-species]').forEach(b => {
+            b.classList.toggle('active', b.getAttribute('data-species') === state.species);
+        });
+
+        // Marcar ítem activo en la barra horizontal del Pet Shop
+        let activeNavKey = '';
+        if (state.offersOnly) activeNavKey = 'ofertas';
+        else if (state.newOnly) activeNavKey = 'novedades';
+        else if (state.vetOnly && !state.species) activeNavKey = 'farmacia';
+        else if (state.species === 'perros') activeNavKey = 'perros';
+        else if (state.species === 'gatos') activeNavKey = 'gatos';
+        else if (state.group === 'alimentos' || FOOD_GROUP_CATS.includes(state.category)) activeNavKey = 'alimentos';
+        else if (state.category === 'higiene' || state.brand === 'Hydra') activeNavKey = 'higiene';
+        else if (FARMACIA_CATS.includes(state.category)) activeNavKey = 'farmacia';
+
+        document.querySelectorAll('.petshop-cat-btn[data-nav-key]').forEach(el => {
+            el.classList.toggle('is-active', el.getAttribute('data-nav-key') === activeNavKey);
+        });
+
+        renderActiveFilterChips();
+    }
+
+    function renderActiveFilterChips() {
+        const wrap = document.getElementById('activeFilterChips');
+        if (!wrap) return;
+
+        const chips = [];
+        const esc = window.ElPekines.escapeHtml;
+
+        if (state.species) {
+            chips.push({ key: 'species', label: state.species === 'perros' ? 'Perros' : 'Gatos' });
+        }
+        if (state.group === 'alimentos') {
+            chips.push({ key: 'group', label: 'Alimento y Snacks' });
+        }
+        if (state.category) {
+            chips.push({ key: 'category', label: CATEGORY_LABELS[state.category] || state.category });
+        }
+        if (state.brand) {
+            chips.push({ key: 'brand', label: `Marca: ${state.brand}` });
+        }
+        if (state.vetOnly) {
+            chips.push({ key: 'vetOnly', label: 'Farmacia / Línea Veterinaria' });
+        }
+        if (state.offersOnly) {
+            chips.push({ key: 'offersOnly', label: 'Solo Ofertas' });
+        }
+        if (state.newOnly) {
+            chips.push({ key: 'newOnly', label: 'Recién Llegados' });
+        }
+        if (state.maxPrice > 0) {
+            chips.push({ key: 'maxPrice', label: `Hasta ${window.ElPekines.formatCLP(state.maxPrice)}` });
+        }
+        if (state.q) {
+            chips.push({ key: 'q', label: `Búsqueda: "${state.q}"` });
+        }
+
+        if (!chips.length) {
+            wrap.innerHTML = '';
+            return;
+        }
+
+        wrap.innerHTML = chips.map(c => `
+            <span class="filter-chip">
+                ${esc(c.label)}
+                <button type="button" data-remove-chip="${esc(c.key)}" aria-label="Quitar filtro ${esc(c.label)}">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </span>
+        `).join('') + `<button type="button" class="filter-chip-clear" data-clear-all-chips>Limpiar filtros</button>`;
+
+        wrap.querySelectorAll('[data-remove-chip]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const key = btn.getAttribute('data-remove-chip');
+                if (key === 'maxPrice') state.maxPrice = 0;
+                else if (key === 'offersOnly' || key === 'vetOnly' || key === 'newOnly') state[key] = false;
+                else state[key] = '';
+                state.page = 1;
+                syncUIFromState();
+                syncUrlFromState();
+                applyFilters();
+            });
+        });
+
+        const clearAll = wrap.querySelector('[data-clear-all-chips]');
+        if (clearAll) {
+            clearAll.addEventListener('click', resetAllFilters);
+        }
+    }
+
+    function resetAllFilters() {
+        state = {
+            q: '',
+            species: '',
+            category: '',
+            group: '',
+            brand: '',
+            maxPrice: 0,
+            offersOnly: false,
+            vetOnly: false,
+            newOnly: false,
+            sort: 'featured',
+            page: 1
+        };
+        syncUIFromState();
+        syncUrlFromState();
+        applyFilters();
     }
 
     function applyFilters() {
         const q = state.q.toLowerCase();
         let list = allProducts.filter(p => {
-            if (state.species && (p.species || '').toLowerCase() !== state.species && (p.species || '').toLowerCase() !== 'ambos') return false;
-            if (state.category && (p.category || '').toLowerCase() !== state.category) return false;
-            if (state.brand && (p.brand || '') !== state.brand) return false;
+            const pSpecies = (p.species || '').toLowerCase();
+            const pCategory = (p.category || '').toLowerCase();
+
+            if (state.species && pSpecies !== state.species && pSpecies !== 'ambos') return false;
+            if (state.group === 'alimentos' && !FOOD_GROUP_CATS.includes(pCategory)) return false;
+            if (state.category && pCategory !== state.category) return false;
+            if (state.brand && (p.brand || '').toLowerCase() !== state.brand.toLowerCase()) return false;
+
             const price = effectivePrice(p);
             if (state.maxPrice > 0 && price > 0 && price > state.maxPrice) return false;
             if (state.offersOnly && !(Number(p.sale_price) > 0 && Number(p.sale_price) < Number(p.price))) return false;
+            if (state.vetOnly && !(p.vet_recommended === true || FARMACIA_CATS.includes(pCategory))) return false;
+            if (state.newOnly && p.is_new !== true) return false;
+
             if (q) {
                 const hay = `${p.title || ''} ${p.brand || ''} ${p.line || ''} ${p.sku || ''} ${p.stage || ''} ${p.short_desc || ''}`.toLowerCase();
                 if (!hay.includes(q)) return false;
@@ -53,10 +234,15 @@
             return true;
         });
 
-        if (state.sort === 'price-asc') list.sort((a, b) => (effectivePrice(a) || 9999999) - (effectivePrice(b) || 9999999));
-        else if (state.sort === 'price-desc') list.sort((a, b) => effectivePrice(b) - effectivePrice(a));
-        else if (state.sort === 'newest') list.sort((a, b) => a.title.localeCompare(b.title, 'es'));
-        else list.sort((a, b) => Number(Boolean(b.vet_recommended)) - Number(Boolean(a.vet_recommended)));
+        if (state.sort === 'price-asc') {
+            list.sort((a, b) => (effectivePrice(a) || 9999999) - (effectivePrice(b) || 9999999));
+        } else if (state.sort === 'price-desc') {
+            list.sort((a, b) => effectivePrice(b) - effectivePrice(a));
+        } else if (state.sort === 'newest') {
+            list.sort((a, b) => (Number(Boolean(b.is_new)) - Number(Boolean(a.is_new))) || (a.title || '').localeCompare(b.title || '', 'es'));
+        } else {
+            list.sort((a, b) => Number(Boolean(b.vet_recommended)) - Number(Boolean(a.vet_recommended)));
+        }
 
         renderCatalog(list);
     }
@@ -78,6 +264,9 @@
                     <h3>No encontramos productos con esos filtros</h3>
                     <p>Prueba limpiando los filtros o consúltanos por WhatsApp por más marcas y formatos disponibles en tienda física.</p>
                     <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+                        <button type="button" class="btn btn-outline btn-sm" id="btnEmptyReset">
+                            <i class="fa-solid fa-rotate-left"></i> Ver todo el catálogo
+                        </button>
                         <a href="https://wa.me/56976018029?text=Hola%20El%20Pekin%C3%A9s!%20Quisiera%20consultar%20stock%20presencial%20en%20el%20Pet%20Shop." target="_blank" rel="noopener" class="btn btn-primary btn-sm">
                             <i class="fa-brands fa-whatsapp"></i> Consultar stock por WhatsApp
                         </a>
@@ -87,6 +276,8 @@
                     </div>
                 </div>
             `;
+            const emptyReset = document.getElementById('btnEmptyReset');
+            if (emptyReset) emptyReset.addEventListener('click', resetAllFilters);
             if (pagEl) pagEl.innerHTML = '';
             return;
         }
@@ -150,65 +341,144 @@
         }
     }
 
-    function bindEvents() {
+    function readInitialParams() {
         const params = new URLSearchParams(window.location.search);
-        if (params.get('q')) {
-            state.q = params.get('q');
-            const si = document.getElementById('shopSearchInput');
-            if (si) si.value = state.q;
+        if (params.get('q')) state.q = params.get('q').trim();
+        if (params.get('especie')) state.species = params.get('especie').trim().toLowerCase();
+        if (params.get('categoria')) state.category = params.get('categoria').trim().toLowerCase();
+        if (params.get('grupo')) state.group = params.get('grupo').trim().toLowerCase();
+        if (params.get('marca')) state.brand = params.get('marca').trim();
+        if (params.get('ofertas') === '1') state.offersOnly = true;
+        if (params.get('vet') === '1') state.vetOnly = true;
+        if (params.get('novedades') === '1') {
+            state.newOnly = true;
+            state.sort = 'newest';
         }
-        if (params.get('especie')) {
-            state.species = params.get('especie').toLowerCase();
-            document.querySelectorAll('[data-species]').forEach(b => b.classList.toggle('active', b.getAttribute('data-species') === state.species));
-        }
-        if (params.get('ofertas') === '1') {
-            state.offersOnly = true;
-            const cb = document.getElementById('filterOffersOnly');
-            if (cb) cb.checked = true;
-        }
+    }
+
+    function bindMenuFilterLinks() {
+        document.querySelectorAll('a[data-petshop-filter="true"]').forEach(link => {
+            link.addEventListener('click', (e) => {
+                if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                e.preventDefault();
+
+                state.q = '';
+                state.species = (link.getAttribute('data-species') || '').toLowerCase();
+                state.category = (link.getAttribute('data-category') || '').toLowerCase();
+                state.group = (link.getAttribute('data-group') || '').toLowerCase();
+                state.brand = link.getAttribute('data-brand') || '';
+                state.offersOnly = link.getAttribute('data-offers') === '1';
+                state.vetOnly = link.getAttribute('data-vet') === '1';
+                state.newOnly = link.getAttribute('data-new') === '1';
+                state.sort = state.newOnly ? 'newest' : 'featured';
+                state.page = 1;
+
+                syncUIFromState();
+                syncUrlFromState();
+                applyFilters();
+
+                if (document.activeElement && typeof document.activeElement.blur === 'function') {
+                    document.activeElement.blur();
+                }
+
+                const catItem = link.closest('.petshop-cat-item');
+                if (catItem) {
+                    catItem.classList.add('just-clicked');
+                    catItem.addEventListener('mouseleave', () => catItem.classList.remove('just-clicked'), { once: true });
+                    setTimeout(() => catItem.classList.remove('just-clicked'), 650);
+                }
+
+                const toolbar = document.querySelector('.shop-toolbar');
+                if (toolbar) {
+                    const y = toolbar.getBoundingClientRect().top + window.scrollY - 120;
+                    if (Math.abs(window.scrollY - y) > 120) {
+                        window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+                    }
+                }
+            });
+        });
+    }
+
+    function bindEvents() {
+        readInitialParams();
+        syncUIFromState();
+        bindMenuFilterLinks();
 
         const searchInput = document.getElementById('shopSearchInput');
-        if (searchInput) searchInput.addEventListener('input', (e) => { state.q = e.target.value.trim(); state.page = 1; applyFilters(); });
+        if (searchInput) {
+            searchInput.addEventListener('input', (e) => {
+                state.q = e.target.value.trim();
+                state.page = 1;
+                syncUIFromState();
+                syncUrlFromState();
+                applyFilters();
+            });
+        }
 
-        document.querySelectorAll('[data-species]').forEach(btn => {
+        document.querySelectorAll('.species-pill[data-species]').forEach(btn => {
             btn.addEventListener('click', () => {
-                document.querySelectorAll('[data-species]').forEach(b => b.classList.remove('active'));
-                btn.classList.add('active');
                 state.species = btn.getAttribute('data-species');
                 state.page = 1;
+                syncUIFromState();
+                syncUrlFromState();
                 applyFilters();
             });
         });
 
         const cat = document.getElementById('filterCategory');
-        if (cat) cat.addEventListener('change', (e) => { state.category = e.target.value; state.page = 1; applyFilters(); });
-
-        const brand = document.getElementById('filterBrand');
-        if (brand) brand.addEventListener('change', (e) => { state.brand = e.target.value; state.page = 1; applyFilters(); });
-
-        const maxP = document.getElementById('filterMaxPrice');
-        if (maxP) maxP.addEventListener('input', (e) => { state.maxPrice = Number(e.target.value) || 0; state.page = 1; applyFilters(); });
-
-        const offers = document.getElementById('filterOffersOnly');
-        if (offers) offers.addEventListener('change', (e) => { state.offersOnly = e.target.checked; state.page = 1; applyFilters(); });
-
-        const sort = document.getElementById('shopSortSelect');
-        if (sort) sort.addEventListener('change', (e) => { state.sort = e.target.value; applyFilters(); });
-
-        const reset = document.getElementById('btnResetFilters');
-        if (reset) {
-            reset.addEventListener('click', () => {
-                state = { q: '', species: '', category: '', brand: '', maxPrice: 0, offersOnly: false, sort: 'featured', page: 1 };
-                if (searchInput) searchInput.value = '';
-                if (cat) cat.value = '';
-                if (brand) brand.value = '';
-                if (maxP) maxP.value = '';
-                if (offers) offers.checked = false;
-                if (sort) sort.value = 'featured';
-                document.querySelectorAll('[data-species]').forEach(b => b.classList.toggle('active', b.getAttribute('data-species') === ''));
+        if (cat) {
+            cat.addEventListener('change', (e) => {
+                state.category = e.target.value;
+                state.group = '';
+                state.page = 1;
+                syncUIFromState();
+                syncUrlFromState();
                 applyFilters();
             });
         }
+
+        const brand = document.getElementById('filterBrand');
+        if (brand) {
+            brand.addEventListener('change', (e) => {
+                state.brand = e.target.value;
+                state.page = 1;
+                syncUIFromState();
+                syncUrlFromState();
+                applyFilters();
+            });
+        }
+
+        const maxP = document.getElementById('filterMaxPrice');
+        if (maxP) {
+            maxP.addEventListener('input', (e) => {
+                state.maxPrice = Number(e.target.value) || 0;
+                state.page = 1;
+                syncUIFromState();
+                applyFilters();
+            });
+        }
+
+        const offers = document.getElementById('filterOffersOnly');
+        if (offers) {
+            offers.addEventListener('change', (e) => {
+                state.offersOnly = e.target.checked;
+                state.page = 1;
+                syncUIFromState();
+                syncUrlFromState();
+                applyFilters();
+            });
+        }
+
+        const sort = document.getElementById('shopSortSelect');
+        if (sort) {
+            sort.addEventListener('change', (e) => {
+                state.sort = e.target.value;
+                applyFilters();
+            });
+        }
+
+        const reset = document.getElementById('btnResetFilters');
+        if (reset) reset.addEventListener('click', resetAllFilters);
 
         const toggleBtn = document.getElementById('btnToggleMobileFilters');
         const panel = document.getElementById('shopFiltersPanel');
@@ -220,6 +490,7 @@
     function syncFromCatalog() {
         allProducts = Array.isArray(window.ELPEKINES_CATALOG) ? window.ELPEKINES_CATALOG : [];
         populateBrands(allProducts);
+        syncUIFromState();
         applyFilters();
     }
 
