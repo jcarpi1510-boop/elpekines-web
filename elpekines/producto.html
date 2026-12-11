@@ -20,7 +20,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="styles/design-system.css?v=1.4">
+    <link rel="stylesheet" href="styles/design-system.css?v=1.5">
 
     <!-- Google tag (gtag.js) -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=AW-17983970516"></script>
@@ -86,111 +86,18 @@
             </div>
         </div>
 
-        <nav class="petshop-subnav" aria-label="Categorías del Pet Shop">
-            <div class="container petshop-subnav-inner">
-                <div style="display:flex; align-items:center; gap:10px; min-width:0; flex:1;">
-                    <button type="button" class="petshop-menu-trigger" data-open-mobile-menu aria-label="Abrir menú de categorías">
-                        <i class="fa-solid fa-bars"></i> Menú
-                    </button>
-
-                    <ul class="petshop-cat-nav">
-                        <li class="petshop-cat-item">
-                            <a href="petshop.html?especie=perros" class="petshop-cat-btn">
-                                <i class="fa-solid fa-dog cat-ico" aria-hidden="true"></i> Perros <i class="fa-solid fa-chevron-down chev" aria-hidden="true"></i>
-                            </a>
-                            <div class="petshop-dropdown" role="menu">
-                                <span class="petshop-dropdown-label">Perros</span>
-                                <a href="petshop.html?especie=perros">Ver todo Perros <i class="fa-solid fa-chevron-right drop-arrow"></i></a>
-                                <a href="petshop.html?especie=perros&categoria=alimentos-secos">Alimentos Secos <i class="fa-solid fa-chevron-right drop-arrow"></i></a>
-                                <a href="petshop.html?especie=perros&categoria=alimentos-humedos">Alimentos Húmedos <i class="fa-solid fa-chevron-right drop-arrow"></i></a>
-                                <a href="petshop.html?especie=perros&categoria=snacks">Snacks y Sazonadores <i class="fa-solid fa-chevron-right drop-arrow"></i></a>
-                                <a href="petshop.html?especie=perros&categoria=higiene">Higiene y Grooming <i class="fa-solid fa-chevron-right drop-arrow"></i></a>
-                                <div class="drop-divider"></div>
-                                <a href="petshop.html?especie=perros&vet=1">Línea Veterinaria Perros <i class="fa-solid fa-stethoscope drop-arrow"></i></a>
-                            </div>
-                        </li>
-
-                        <li class="petshop-cat-item">
-                            <a href="petshop.html?especie=gatos" class="petshop-cat-btn">
-                                <i class="fa-solid fa-cat cat-ico" aria-hidden="true"></i> Gatos <i class="fa-solid fa-chevron-down chev" aria-hidden="true"></i>
-                            </a>
-                            <div class="petshop-dropdown" role="menu">
-                                <span class="petshop-dropdown-label">Gatos</span>
-                                <a href="petshop.html?especie=gatos">Ver todo Gatos <i class="fa-solid fa-chevron-right drop-arrow"></i></a>
-                                <a href="petshop.html?especie=gatos&categoria=alimentos-secos">Alimentos Secos <i class="fa-solid fa-chevron-right drop-arrow"></i></a>
-                                <a href="petshop.html?especie=gatos&categoria=alimentos-humedos">Alimentos Húmedos <i class="fa-solid fa-chevron-right drop-arrow"></i></a>
-                                <a href="petshop.html?especie=gatos&categoria=higiene">Higiene y Grooming <i class="fa-solid fa-chevron-right drop-arrow"></i></a>
-                                <div class="drop-divider"></div>
-                                <a href="petshop.html?especie=gatos&vet=1">Línea Veterinaria Gatos <i class="fa-solid fa-stethoscope drop-arrow"></i></a>
-                            </div>
-                        </li>
-
-                        <li class="petshop-cat-item">
-                            <a href="petshop.html?grupo=alimentos" class="petshop-cat-btn">
-                                <i class="fa-solid fa-bone cat-ico" aria-hidden="true"></i> Alimento y Snacks <i class="fa-solid fa-chevron-down chev" aria-hidden="true"></i>
-                            </a>
-                            <div class="petshop-dropdown" role="menu">
-                                <span class="petshop-dropdown-label">Por tipo</span>
-                                <a href="petshop.html?grupo=alimentos">Ver todo Alimento y Snacks <i class="fa-solid fa-chevron-right drop-arrow"></i></a>
-                                <a href="petshop.html?categoria=alimentos-secos">Alimentos Secos <i class="fa-solid fa-chevron-right drop-arrow"></i></a>
-                                <a href="petshop.html?categoria=alimentos-humedos">Alimentos Húmedos <i class="fa-solid fa-chevron-right drop-arrow"></i></a>
-                                <a href="petshop.html?categoria=snacks">Snacks y Sazonadores <i class="fa-solid fa-chevron-right drop-arrow"></i></a>
-                                <div class="drop-divider"></div>
-                                <span class="petshop-dropdown-label">Marcas en tienda</span>
-                                <a href="petshop.html?marca=Royal%20Canin">Royal Canin <i class="fa-solid fa-chevron-right drop-arrow"></i></a>
-                                <a href="petshop.html?marca=Doggo">Doggo <i class="fa-solid fa-chevron-right drop-arrow"></i></a>
-                                <a href="petshop.html?marca=Top-K9">Top-K9 <i class="fa-solid fa-chevron-right drop-arrow"></i></a>
-                            </div>
-                        </li>
-
-                        <li class="petshop-cat-item">
-                            <a href="petshop.html?categoria=higiene" class="petshop-cat-btn">
-                                <i class="fa-solid fa-pump-soap cat-ico" aria-hidden="true"></i> Higiene <i class="fa-solid fa-chevron-down chev" aria-hidden="true"></i>
-                            </a>
-                            <div class="petshop-dropdown" role="menu">
-                                <span class="petshop-dropdown-label">Cuidado del pelaje</span>
-                                <a href="petshop.html?categoria=higiene">Ver todo Higiene <i class="fa-solid fa-chevron-right drop-arrow"></i></a>
-                                <a href="petshop.html?marca=Hydra">Línea Hydra Grooming <i class="fa-solid fa-chevron-right drop-arrow"></i></a>
-                                <div class="drop-divider"></div>
-                                <a href="peluqueria.html">Servicios de Peluquería Canina <i class="fa-solid fa-scissors drop-arrow"></i></a>
-                            </div>
-                        </li>
-
-                        <li class="petshop-cat-item">
-                            <a href="petshop.html?vet=1" class="petshop-cat-btn">
-                                <i class="fa-solid fa-capsules cat-ico" aria-hidden="true"></i> Farmacia <i class="fa-solid fa-chevron-down chev" aria-hidden="true"></i>
-                            </a>
-                            <div class="petshop-dropdown" role="menu">
-                                <span class="petshop-dropdown-label">Nutrición y salud clínica</span>
-                                <a href="petshop.html?vet=1">Dietas Veterinarias <i class="fa-solid fa-chevron-right drop-arrow"></i></a>
-                                <a href="petshop.html?categoria=suplementos">Suplementos <i class="fa-solid fa-chevron-right drop-arrow"></i></a>
-                                <a href="petshop.html?categoria=veterinarios-autorizados">Veterinarios Autorizados <i class="fa-solid fa-chevron-right drop-arrow"></i></a>
-                                <div class="drop-divider"></div>
-                                <a href="veterinaria.html">Clínica Veterinaria y Tarifas <i class="fa-solid fa-stethoscope drop-arrow"></i></a>
-                            </div>
-                        </li>
-
-                        <li class="petshop-cat-item">
-                            <a href="petshop.html?ofertas=1" class="petshop-cat-btn highlight-offer">
-                                <i class="fa-solid fa-tag" aria-hidden="true"></i> Ofertas
-                            </a>
-                        </li>
-
-                        <li class="petshop-cat-item">
-                            <a href="petshop.html?novedades=1" class="petshop-cat-btn">
-                                <i class="fa-solid fa-star cat-ico" aria-hidden="true"></i> Recién Llegados
-                            </a>
-                        </li>
-                    </ul>
-                </div>
-
-                <div class="petshop-right-links">
-                    <a href="index.html">Inicio</a>
-                    <a href="veterinaria.html">Veterinaria</a>
-                    <a href="peluqueria.html">Peluquería</a>
-                    <a href="placas.html">Placas</a>
-                    <a href="index.html#contacto">Tienda</a>
-                </div>
+        <nav class="main-nav-bar" aria-label="Navegación principal">
+            <div class="container">
+                <ul class="main-nav-list">
+                    <li><a href="index.html" class="main-nav-link">Inicio</a></li>
+                    <li><a href="veterinaria.html" class="main-nav-link">Veterinaria</a></li>
+                    <li><a href="peluqueria.html" class="main-nav-link">Peluquería Canina</a></li>
+                    <li><a href="petshop.html" class="main-nav-link active">Pet Shop</a></li>
+                    <li><a href="placas.html" class="main-nav-link">Placas Personalizadas</a></li>
+                    <li><a href="petshop.html?ofertas=1" class="main-nav-link highlight-offer"><i class="fa-solid fa-tag"></i> Ofertas</a></li>
+                    <li><a href="index.html#nosotros" class="main-nav-link">Nosotros</a></li>
+                    <li><a href="index.html#contacto" class="main-nav-link">Contacto</a></li>
+                </ul>
             </div>
         </nav>
     </header>

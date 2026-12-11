@@ -2067,7 +2067,7 @@ button {
    ========================================================================== */
 .shop-layout {
     display: grid;
-    grid-template-columns: 270px 1fr;
+    grid-template-columns: 288px 1fr;
     gap: 28px;
     align-items: start;
 }
@@ -2078,7 +2078,10 @@ button {
     border-radius: var(--radius-md);
     padding: 20px;
     position: sticky;
-    top: 132px;
+    top: 124px;
+    max-height: calc(100vh - 144px);
+    overflow-y: auto;
+    scrollbar-width: thin;
     box-shadow: var(--shadow-xs);
 }
 
@@ -2367,6 +2370,8 @@ button {
     }
     .shop-filters-panel {
         position: static;
+        max-height: none;
+        overflow-y: visible;
         display: none;
     }
     .shop-filters-panel.mobile-open {
@@ -3019,4 +3024,155 @@ button {
         border-color: var(--border-gold);
         box-shadow: none;
     }
+}
+
+/* ==========================================================================
+   MENÚ LATERAL DE CATEGORÍAS DEL PET SHOP (ACORDEÓN EN SIDEBAR)
+   ========================================================================== */
+.sidebar-search-wrap {
+    position: relative;
+}
+
+.sidebar-search-wrap i {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-muted);
+    font-size: 0.82rem;
+    pointer-events: none;
+}
+
+.sidebar-search-wrap .filter-input {
+    padding-left: 34px;
+}
+
+.sidebar-menu {
+    display: flex;
+    flex-direction: column;
+    margin: 0 -6px;
+}
+
+.sidebar-menu-item {
+    border-bottom: 1px solid rgba(31, 59, 58, 0.07);
+}
+
+.sidebar-menu-item:last-child {
+    border-bottom: none;
+}
+
+.sidebar-menu-trigger,
+.sidebar-menu-direct {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 11px 10px;
+    border-radius: var(--radius-sm);
+    font-size: 0.89rem;
+    font-weight: 600;
+    color: var(--brand-ink);
+    background: transparent;
+    text-align: left;
+    transition: background-color 0.18s ease, color 0.18s ease;
+}
+
+.sidebar-menu-trigger:hover,
+.sidebar-menu-direct:hover {
+    background: var(--brand-softwhite);
+}
+
+.sidebar-menu-trigger.is-active,
+.sidebar-menu-direct.is-active {
+    background: var(--brand-pink-soft);
+    color: var(--brand-ink);
+    font-weight: 700;
+}
+
+.sidebar-menu-direct.highlight-offer {
+    color: #9A5B13;
+}
+
+.sidebar-menu-left {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+}
+
+.sidebar-menu-icon {
+    width: 22px;
+    text-align: center;
+    font-size: 0.94rem;
+    color: var(--brand-gold);
+    flex-shrink: 0;
+}
+
+.sidebar-menu-chev {
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    transition: transform 0.22s var(--ease-premium), color 0.18s ease;
+    flex-shrink: 0;
+}
+
+.sidebar-menu-item.is-open > .sidebar-menu-trigger .sidebar-menu-chev {
+    transform: rotate(90deg);
+    color: var(--brand-ink);
+}
+
+.sidebar-submenu {
+    display: none;
+    flex-direction: column;
+    gap: 2px;
+    padding: 4px 0 10px 30px;
+    animation: fadeUp 0.2s var(--ease-premium);
+}
+
+.sidebar-menu-item.is-open > .sidebar-submenu {
+    display: flex;
+}
+
+.sidebar-submenu a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 7px 10px;
+    border-radius: var(--radius-sm);
+    font-size: 0.82rem;
+    font-weight: 500;
+    color: var(--brand-ink-muted);
+    transition: background-color 0.15s ease, color 0.15s ease, transform 0.15s ease;
+}
+
+.sidebar-submenu a:hover {
+    background: var(--brand-softwhite);
+    color: var(--brand-ink);
+    transform: translateX(2px);
+}
+
+.sidebar-submenu a.is-active {
+    background: var(--brand-pink-soft);
+    color: var(--brand-ink);
+    font-weight: 700;
+}
+
+.sidebar-submenu-label {
+    padding: 8px 10px 3px;
+    font-size: 0.66rem;
+    font-weight: 700;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+}
+
+.sidebar-menu-divider-label {
+    margin-top: 12px;
+    padding: 8px 10px 4px;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    border-top: 1px solid var(--border-soft);
 }

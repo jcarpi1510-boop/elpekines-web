@@ -84,10 +84,18 @@
         }
     }
 
+    function openAccordionItem(key) {
+        document.querySelectorAll('[data-accordion-item]').forEach(item => {
+            const isTarget = key && item.getAttribute('data-accordion-item') === key;
+            item.classList.toggle('is-open', Boolean(isTarget));
+            const btn = item.querySelector('[data-accordion-toggle]');
+            if (btn) btn.setAttribute('aria-expanded', isTarget ? 'true' : 'false');
+        });
+    }
+
     function syncUIFromState() {
         const searchInput = document.getElementById('shopSearchInput');
         const headerSearch = document.getElementById('headerSearchInput');
-        const cat = document.getElementById('filterCategory');
         const brand = document.getElementById('filterBrand');
         const maxP = document.getElementById('filterMaxPrice');
         const offers = document.getElementById('filterOffersOnly');
@@ -95,29 +103,44 @@
 
         if (searchInput && searchInput.value !== state.q) searchInput.value = state.q;
         if (headerSearch && document.activeElement !== headerSearch) headerSearch.value = state.q;
-        if (cat) cat.value = state.category;
         if (brand) brand.value = state.brand;
         if (maxP) maxP.value = state.maxPrice > 0 ? String(state.maxPrice) : '';
         if (offers) offers.checked = state.offersOnly;
         if (sort) sort.value = state.sort;
 
-        document.querySelectorAll('.species-pill[data-species]').forEach(b => {
-            b.classList.toggle('active', b.getAttribute('data-species') === state.species);
+        // Determinar sección activa en el menú lateral
+        const hasAnyMenuFilter = Boolean(state.species || state.category || state.group || state.brand || state.offersOnly || state.vetOnly || state.newOnly);
+        let activeMenuKey = hasAnyMenuFilter ? '' : 'all';
+        if (state.offersOnly) activeMenuKey = 'ofertas';
+        else if (state.newOnly) activeMenuKey = 'novedades';
+        else if (state.species === 'perros') activeMenuKey = 'perros';
+        else if (state.species === 'gatos') activeMenuKey = 'gatos';
+        else if (state.vetOnly || FARMACIA_CATS.includes(state.category)) activeMenuKey = 'farmacia';
+        else if (state.category === 'higiene' || state.brand === 'Hydra') activeMenuKey = 'higiene';
+        else if (state.group === 'alimentos' || FOOD_GROUP_CATS.includes(state.category) || ['Royal Canin', 'Doggo', 'Top-K9'].includes(state.brand)) activeMenuKey = 'alimentos';
+
+        document.querySelectorAll('.sidebar-menu [data-menu-key]').forEach(el => {
+            el.classList.toggle('is-active', el.getAttribute('data-menu-key') === activeMenuKey);
         });
 
-        // Marcar ítem activo en la barra horizontal del Pet Shop
-        let activeNavKey = '';
-        if (state.offersOnly) activeNavKey = 'ofertas';
-        else if (state.newOnly) activeNavKey = 'novedades';
-        else if (state.vetOnly && !state.species) activeNavKey = 'farmacia';
-        else if (state.species === 'perros') activeNavKey = 'perros';
-        else if (state.species === 'gatos') activeNavKey = 'gatos';
-        else if (state.group === 'alimentos' || FOOD_GROUP_CATS.includes(state.category)) activeNavKey = 'alimentos';
-        else if (state.category === 'higiene' || state.brand === 'Hydra') activeNavKey = 'higiene';
-        else if (FARMACIA_CATS.includes(state.category)) activeNavKey = 'farmacia';
+        // Marcar sub-enlace exacto activo dentro del acordeón
+        document.querySelectorAll('.sidebar-submenu a[data-petshop-filter]').forEach(a => {
+            const aSp = (a.getAttribute('data-species') || '').toLowerCase();
+            const aCat = (a.getAttribute('data-category') || '').toLowerCase();
+            const aGrp = (a.getAttribute('data-group') || '').toLowerCase();
+            const aBr = (a.getAttribute('data-brand') || '').toLowerCase();
+            const aVet = a.getAttribute('data-vet') === '1';
 
-        document.querySelectorAll('.petshop-cat-btn[data-nav-key]').forEach(el => {
-            el.classList.toggle('is-active', el.getAttribute('data-nav-key') === activeNavKey);
+            const exactMatch =
+                aSp === state.species &&
+                aCat === state.category &&
+                aGrp === state.group &&
+                aBr === state.brand.toLowerCase() &&
+                aVet === state.vetOnly &&
+                !state.offersOnly &&
+                !state.newOnly;
+
+            a.classList.toggle('is-active', exactMatch);
         });
 
         renderActiveFilterChips();
@@ -205,6 +228,7 @@
             sort: 'featured',
             page: 1
         };
+        openAccordionItem('');
         syncUIFromState();
         syncUrlFromState();
         applyFilters();
@@ -356,6 +380,24 @@
         }
     }
 
+    function bindSidebarAccordion() {
+        document.querySelectorAll('[data-accordion-toggle]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const key = btn.getAttribute('data-accordion-toggle');
+                const item = btn.closest('[data-accordion-item]');
+                const willOpen = item ? !item.classList.contains('is-open') : false;
+                openAccordionItem(willOpen ? key : '');
+            });
+        });
+
+        // Si entramos con filtros por URL, abrir automáticamente la sección correspondiente
+        if (state.species === 'perros') openAccordionItem('perros');
+        else if (state.species === 'gatos') openAccordionItem('gatos');
+        else if (state.vetOnly || FARMACIA_CATS.includes(state.category)) openAccordionItem('farmacia');
+        else if (state.category === 'higiene' || state.brand === 'Hydra') openAccordionItem('higiene');
+        else if (state.group === 'alimentos' || FOOD_GROUP_CATS.includes(state.category) || ['Royal Canin', 'Doggo', 'Top-K9'].includes(state.brand)) openAccordionItem('alimentos');
+    }
+
     function bindMenuFilterLinks() {
         document.querySelectorAll('a[data-petshop-filter="true"]').forEach(link => {
             link.addEventListener('click', (e) => {
@@ -373,19 +415,26 @@
                 state.sort = state.newOnly ? 'newest' : 'featured';
                 state.page = 1;
 
+                // Si se presionó "Todos los productos", "Ofertas" o "Recién Llegados", colapsar submenús
+                if (link.classList.contains('sidebar-menu-direct')) {
+                    openAccordionItem('');
+                } else {
+                    const parentAcc = link.closest('[data-accordion-item]');
+                    if (parentAcc) openAccordionItem(parentAcc.getAttribute('data-accordion-item'));
+                }
+
+                // En móvil, cerrar el panel lateral al elegir una categoría para ver resultados al instante
+                const panel = document.getElementById('shopFiltersPanel');
+                if (panel && window.innerWidth <= 900) {
+                    panel.classList.remove('mobile-open');
+                }
+
                 syncUIFromState();
                 syncUrlFromState();
                 applyFilters();
 
                 if (document.activeElement && typeof document.activeElement.blur === 'function') {
                     document.activeElement.blur();
-                }
-
-                const catItem = link.closest('.petshop-cat-item');
-                if (catItem) {
-                    catItem.classList.add('just-clicked');
-                    catItem.addEventListener('mouseleave', () => catItem.classList.remove('just-clicked'), { once: true });
-                    setTimeout(() => catItem.classList.remove('just-clicked'), 650);
                 }
 
                 const toolbar = document.querySelector('.shop-toolbar');
@@ -402,6 +451,7 @@
     function bindEvents() {
         readInitialParams();
         syncUIFromState();
+        bindSidebarAccordion();
         bindMenuFilterLinks();
 
         const searchInput = document.getElementById('shopSearchInput');
