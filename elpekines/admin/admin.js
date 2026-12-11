@@ -131,7 +131,11 @@ async function verifyStaffAccess(user) {
         if (snap.exists() && snap.data().active === true && ['owner', 'admin', 'staff'].includes(snap.data().role)) {
             staffProfile = snap.data();
             $('staffNameBadge').textContent = `${staffProfile.displayName || user.email} (${staffProfile.role})`;
-            if ($('tabBtnStaff')) $('tabBtnStaff').classList.toggle('hidden', staffProfile.role !== 'owner');
+            const isOwner = staffProfile.role === 'owner';
+            const isAdminOrOwner = isOwner || staffProfile.role === 'admin';
+            if ($('tabBtnStaff')) $('tabBtnStaff').classList.toggle('hidden', !isOwner);
+            if ($('tabBtnSettings')) $('tabBtnSettings').classList.toggle('hidden', !isAdminOrOwner);
+            if ($('ownerCatalogCard')) $('ownerCatalogCard').classList.toggle('hidden', !isOwner);
             $('loginOverlay').classList.add('hidden');
             $('staffSetupNotice').classList.add('hidden');
             $('adminContent').classList.remove('hidden');
@@ -161,8 +165,10 @@ function startRealtimeSync() {
         snap.forEach(d => rows.push({ id: d.id, ...d.data() }));
         rows.sort((a, b) => (a.title || '').localeCompare(b.title || '', 'es'));
         productsList = rows;
+        populateInventoryBrands();
         renderKPIs();
         renderInventoryTable();
+        renderMovementsTable();
     }, (err) => {
         console.error('Error escuchando products:', err);
         showToast('Error de permisos al leer inventario.', true);
@@ -302,15 +308,32 @@ function renderKPIs() {
     $('kpiOut').textContent = String(out);
 }
 
+function populateInventoryBrands() {
+    const sel = $('invBrandFilter');
+    if (!sel) return;
+    const prev = sel.value;
+    const counts = {};
+    productsList.forEach(p => {
+        const b = (p.brand || '').trim();
+        if (b) counts[b] = (counts[b] || 0) + 1;
+    });
+    const brands = Object.keys(counts).sort((a, b) => a.localeCompare(b, 'es'));
+    sel.innerHTML = '<option value="">Todas las marcas</option>' +
+        brands.map(b => `<option value="${esc(b)}">${esc(b)} (${counts[b]})</option>`).join('');
+    if (brands.includes(prev)) sel.value = prev;
+}
+
 function renderInventoryTable() {
     const tbody = $('inventoryTableBody');
     if (!tbody) return;
     const q = ($('invSearch').value || '').trim().toLowerCase();
     const filter = $('invFilter').value || 'all';
+    const brandFilter = ($('invBrandFilter') && $('invBrandFilter').value) || '';
 
     const filtered = productsList.filter(p => {
         const stock = Number(p.stock) || 0;
         const min = Number(p.min_stock) || 2;
+        if (brandFilter && (p.brand || '').trim() !== brandFilter) return false;
         if (filter === 'low' && !(stock > 0 && stock <= min && p.active !== false)) return false;
         if (filter === 'out' && !(stock <= 0 && p.active !== false)) return false;
         if (filter === 'inactive' && p.active !== false) return false;
@@ -410,11 +433,57 @@ function renderInventoryTable() {
     });
 }
 
+function getChileDateKey(dateObj) {
+    return new Intl.DateTimeFormat('en-CA', {
+        timeZone: 'America/Santiago',
+        year: 'numeric', month: '2-digit', day: '2-digit'
+    }).format(dateObj);
+}
+
 function renderMovementsTable() {
     const tbody = $('movementsTableBody');
     if (!tbody) return;
-    if (!movementsList.length) {
-        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:28px; color:var(--muted);">Aún no hay movimientos registrados.</td></tr>';
+
+    const todayKey = getChileDateKey(new Date());
+    const sevenDaysAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
+
+    // Calcular resumen diario de ventas presenciales (SumUp)
+    let todaySalesCount = 0;
+    let todayUnits = 0;
+    let todayClp = 0;
+    movementsList.forEach(m => {
+        if (m.type !== 'sale_pos' || !m.createdAt) return;
+        const d = typeof m.createdAt.toDate === 'function' ? m.createdAt.toDate() : new Date(m.createdAt);
+        if (getChileDateKey(d) !== todayKey) return;
+        const units = Math.abs(Number(m.delta) || 0);
+        todaySalesCount++;
+        todayUnits += units;
+        const prod = productsList.find(p => p.id === m.productId || p.sku === m.sku);
+        const unitPrice = prod
+            ? (Number(prod.sale_price) > 0 && Number(prod.price) > 0 && Number(prod.sale_price) < Number(prod.price)
+                ? Number(prod.sale_price)
+                : (Number(prod.price) || 0))
+            : 0;
+        todayClp += units * unitPrice;
+    });
+
+    if ($('dailySalesCount')) $('dailySalesCount').textContent = String(todaySalesCount);
+    if ($('dailyUnitsSold')) $('dailyUnitsSold').textContent = `${todayUnits} uds`;
+    if ($('dailyEstimatedClp')) $('dailyEstimatedClp').textContent = new Intl.NumberFormat('es-CL', { style: 'currency', currency: 'CLP', maximumFractionDigits: 0 }).format(todayClp);
+
+    const filterMode = ($('movFilter') && $('movFilter').value) || 'all';
+    const visible = movementsList.filter(m => {
+        if (filterMode === 'all') return true;
+        if (filterMode === 'restock') return m.type === 'restock';
+        if (m.type !== 'sale_pos' || !m.createdAt) return false;
+        const d = typeof m.createdAt.toDate === 'function' ? m.createdAt.toDate() : new Date(m.createdAt);
+        if (filterMode === 'today_sales') return getChileDateKey(d) === todayKey;
+        if (filterMode === 'week_sales') return d.getTime() >= sevenDaysAgo;
+        return true;
+    });
+
+    if (!visible.length) {
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:28px; color:var(--muted);">No hay movimientos para el filtro seleccionado.</td></tr>';
         return;
     }
 
@@ -425,7 +494,7 @@ function renderMovementsTable() {
         adjustment: '<span class="pill pill-warn">Ajuste manual</span>'
     };
 
-    tbody.innerHTML = movementsList.map(m => `
+    tbody.innerHTML = visible.map(m => `
         <tr>
             <td style="white-space:nowrap;">${esc(formatChileDate(m.createdAt))}</td>
             <td><strong>${esc(m.productTitle)}</strong><br><small style="color:var(--muted);">${esc(m.sku)}</small></td>
@@ -1040,7 +1109,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Inventario controls
     $('invSearch').addEventListener('input', renderInventoryTable);
+    if ($('invBrandFilter')) $('invBrandFilter').addEventListener('change', renderInventoryTable);
     $('invFilter').addEventListener('change', renderInventoryTable);
+    if ($('movFilter')) $('movFilter').addEventListener('change', renderMovementsTable);
     $('btnNewProduct').addEventListener('click', () => openProductModal(null));
     $('closeProductModal').addEventListener('click', closeProductModal);
     $('cancelProductModal').addEventListener('click', closeProductModal);
@@ -1076,6 +1147,19 @@ document.addEventListener('DOMContentLoaded', () => {
     if ($('btnAiVoice')) $('btnAiVoice').addEventListener('click', toggleVoiceDictation);
     if ($('btnAiParseText')) $('btnAiParseText').addEventListener('click', handleAiParseNatural);
     if ($('btnAiScanInvoice')) $('btnAiScanInvoice').addEventListener('click', () => $('aiInvoiceFile').click());
+    const dropzone = $('invoiceDropzone');
+    if (dropzone) {
+        dropzone.addEventListener('click', () => $('aiInvoiceFile').click());
+        dropzone.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') $('aiInvoiceFile').click(); });
+        dropzone.addEventListener('dragover', (e) => { e.preventDefault(); dropzone.classList.add('is-dragover'); });
+        dropzone.addEventListener('dragleave', () => dropzone.classList.remove('is-dragover'));
+        dropzone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropzone.classList.remove('is-dragover');
+            const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+            if (f) handleAiScanInvoice(f);
+        });
+    }
     if ($('aiInvoiceFile')) {
         $('aiInvoiceFile').addEventListener('change', (e) => {
             handleAiScanInvoice(e.target.files[0]);

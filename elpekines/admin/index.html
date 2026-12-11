@@ -201,6 +201,62 @@
             padding: 8px 12px; border-radius: 8px; font-family: monospace; margin: 8px 0; word-break: break-all;
         }
 
+        /* Dropzone de facturas */
+        .upload-dropzone {
+            border: 2px dashed var(--border);
+            border-radius: 14px;
+            background: #FAF9F7;
+            padding: 26px 18px;
+            text-align: center;
+            cursor: pointer;
+            transition: border-color 0.2s, background-color 0.2s, transform 0.15s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            min-height: 138px;
+            margin-bottom: 14px;
+        }
+        .upload-dropzone:hover,
+        .upload-dropzone.is-dragover {
+            border-color: var(--gold);
+            background: var(--pink-soft);
+        }
+        .upload-dropzone i {
+            font-size: 1.75rem;
+            color: var(--gold);
+        }
+        .daily-close-strip {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+        .daily-stat {
+            background: var(--softwhite);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 14px 16px;
+        }
+        .daily-stat small {
+            display: block;
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--muted);
+            font-weight: 700;
+        }
+        .daily-stat strong {
+            font-size: 1.35rem;
+            color: var(--ink);
+            display: block;
+            margin-top: 2px;
+        }
+        @media (max-width: 680px) {
+            .daily-close-strip { grid-template-columns: 1fr; }
+        }
+
         /* Toast */
         #toast {
             position: fixed; bottom: 22px; right: 22px; z-index: 3000;
@@ -299,8 +355,8 @@
             <div class="tabs-bar" role="tablist">
                 <button type="button" class="tab-btn active" data-admin-tab="inventoryTab"><i class="fa-solid fa-boxes-stacked"></i> Inventario Pet Shop</button>
                 <button type="button" class="tab-btn" data-admin-tab="aiTab"><i class="fa-solid fa-wand-magic-sparkles" style="color:var(--gold);"></i> Asistente IA</button>
-                <button type="button" class="tab-btn" data-admin-tab="movementsTab"><i class="fa-solid fa-clock-rotate-left"></i> Historial de Movimientos</button>
-                <button type="button" class="tab-btn" data-admin-tab="settingsTab"><i class="fa-solid fa-sliders"></i> Aviso y Fotos (Cloudinary)</button>
+                <button type="button" class="tab-btn" data-admin-tab="movementsTab"><i class="fa-solid fa-clock-rotate-left"></i> Historial &amp; Caja</button>
+                <button type="button" id="tabBtnSettings" class="tab-btn hidden" data-admin-tab="settingsTab"><i class="fa-solid fa-sliders"></i> Configuración</button>
                 <button type="button" id="tabBtnStaff" class="tab-btn hidden" data-admin-tab="staffTab"><i class="fa-solid fa-users"></i> Equipo / Accesos</button>
             </div>
 
@@ -328,8 +384,11 @@
                 <div class="panel-card">
                     <div class="toolbar">
                         <div class="toolbar-group" style="flex:1; min-width:240px;">
-                            <input id="invSearch" type="search" class="input-ctrl" style="max-width:300px;" placeholder="Buscar por nombre, SKU o marca...">
-                            <select id="invFilter" class="input-ctrl" style="max-width:190px;">
+                            <input id="invSearch" type="search" class="input-ctrl" style="max-width:260px;" placeholder="Buscar por nombre, SKU o formato...">
+                            <select id="invBrandFilter" class="input-ctrl" style="max-width:190px;">
+                                <option value="">Todas las marcas</option>
+                            </select>
+                            <select id="invFilter" class="input-ctrl" style="max-width:180px;">
                                 <option value="all">Todos los estados</option>
                                 <option value="low">Bajo stock</option>
                                 <option value="out">Agotados (0)</option>
@@ -337,9 +396,6 @@
                             </select>
                         </div>
                         <div class="toolbar-group">
-                            <button type="button" id="btnSeedInitial" class="btn btn-outline btn-sm" title="Carga automáticamente los productos nuevos del catálogo base que aún no estén en Firestore">
-                                <i class="fa-solid fa-cloud-arrow-up"></i> Sincronizar Catálogo Base (25)
-                            </button>
                             <button type="button" id="btnImportCsv" class="btn btn-outline btn-sm">
                                 <i class="fa-solid fa-file-import"></i> Importar CSV
                             </button>
@@ -389,13 +445,18 @@
                     </div>
 
                     <!-- 2. Foto de Factura / Guía -->
-                    <div class="panel-card" style="margin-bottom:0;">
+                    <div class="panel-card" style="margin-bottom:0; display:flex; flex-direction:column;">
                         <h2 style="font-size:1.38rem; margin-bottom:6px;"><i class="fa-solid fa-file-invoice" style="color:var(--gold); margin-right:6px;"></i> Reponer desde Foto de Factura / Guía</h2>
-                        <p style="font-size:0.84rem; color:var(--muted); margin-bottom:14px;">Saca foto a la factura o guía de despacho del proveedor. La IA extrae cantidades y las cruza con tu inventario.</p>
+                        <p style="font-size:0.84rem; color:var(--muted); margin-bottom:14px;">Saca foto o arrastra la factura / guía de despacho del proveedor. La IA extrae cantidades y las cruza con tu inventario.</p>
                         <input type="file" id="aiInvoiceFile" accept="image/*" class="hidden">
-                        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:14px;">
-                            <button type="button" id="btnAiScanInvoice" class="btn btn-primary btn-sm"><i class="fa-solid fa-camera"></i> Subir foto de factura / guía</button>
-                            <span id="aiInvoiceStatus" style="font-size:0.8rem; color:var(--muted);"></span>
+                        <div id="invoiceDropzone" class="upload-dropzone" role="button" tabindex="0" aria-label="Subir foto de factura o guía">
+                            <i class="fa-solid fa-cloud-arrow-up"></i>
+                            <strong style="font-size:0.86rem; color:var(--ink);">Toca para subir foto o arrastra tu factura aquí</strong>
+                            <small style="font-size:0.75rem; color:var(--muted);">JPG, PNG o foto directa desde tu celular</small>
+                            <span id="aiInvoiceStatus" style="font-size:0.78rem; font-weight:600; color:var(--gold);"></span>
+                        </div>
+                        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+                            <button type="button" id="btnAiScanInvoice" class="btn btn-primary btn-sm"><i class="fa-solid fa-camera"></i> Seleccionar factura / guía</button>
                         </div>
                         <div id="aiInvoiceResult" class="hidden"></div>
                     </div>
@@ -416,18 +477,42 @@
                 </div>
             </section>
 
-            <!-- TAB 2: HISTORIAL DE MOVIMIENTOS -->
+            <!-- TAB 2: HISTORIAL DE MOVIMIENTOS & CUADRE DE CAJA -->
             <section id="movementsTab" class="hidden">
                 <div class="panel-card">
                     <div class="toolbar">
                         <div>
-                            <h2 style="font-size:1.35rem;">Trazabilidad de Movimientos</h2>
-                            <p style="font-size:0.82rem; color:var(--muted);">Registro inmutable de ventas presenciales, reposiciones y ajustes.</p>
+                            <h2 style="font-size:1.35rem;">Historial &amp; Cuadre Diario (SumUp)</h2>
+                            <p style="font-size:0.82rem; color:var(--muted);">Resumen de ventas presenciales del día en horario de Chile y trazabilidad inmutable.</p>
                         </div>
-                        <button type="button" id="btnExportMovements" class="btn btn-outline btn-sm">
-                            <i class="fa-solid fa-download"></i> Exportar Movimientos CSV
-                        </button>
+                        <div class="toolbar-group">
+                            <select id="movFilter" class="input-ctrl" style="max-width:200px;">
+                                <option value="all">Todos los movimientos</option>
+                                <option value="today_sales">Solo ventas de hoy</option>
+                                <option value="week_sales">Ventas últimos 7 días</option>
+                                <option value="restock">Solo reposiciones</option>
+                            </select>
+                            <button type="button" id="btnExportMovements" class="btn btn-outline btn-sm">
+                                <i class="fa-solid fa-download"></i> Exportar CSV
+                            </button>
+                        </div>
                     </div>
+
+                    <div class="daily-close-strip" aria-label="Resumen de ventas de hoy">
+                        <div class="daily-stat">
+                            <small>Ventas presenciales hoy</small>
+                            <strong id="dailySalesCount">0</strong>
+                        </div>
+                        <div class="daily-stat">
+                            <small>Unidades vendidas hoy</small>
+                            <strong id="dailyUnitsSold">0 uds</strong>
+                        </div>
+                        <div class="daily-stat">
+                            <small>Total estimado CLP hoy (SumUp)</small>
+                            <strong id="dailyEstimatedClp">$0</strong>
+                        </div>
+                    </div>
+
                     <div class="table-wrap">
                         <table>
                             <thead>
@@ -488,6 +573,14 @@
                             </p>
                             <button type="submit" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i> Guardar Cloudinary</button>
                         </form>
+                    </div>
+
+                    <div id="ownerCatalogCard" class="panel-card hidden" style="margin-bottom:0;">
+                        <h2 style="font-size:1.4rem; margin-bottom:6px;"><i class="fa-solid fa-database" style="color:var(--gold); margin-right:6px;"></i> Mantenimiento de Catálogo</h2>
+                        <p style="font-size:0.84rem; color:var(--muted); margin-bottom:18px;">Opción exclusiva para el propietario. Si agregamos fotos nuevas en el código base, sincroniza solo los productos que falten sin tocar tus precios ni stock actuales.</p>
+                        <button type="button" id="btnSeedInitial" class="btn btn-outline btn-sm">
+                            <i class="fa-solid fa-cloud-arrow-up"></i> Sincronizar Catálogo Base (25)
+                        </button>
                     </div>
                 </div>
             </section>
@@ -674,6 +767,6 @@
     <div id="toast"><i class="fa-solid fa-circle-check"></i> <span id="toastMsg">Listo</span></div>
 
     <script src="/scripts/catalog-data.js?v=1.2"></script>
-    <script type="module" src="/admin/admin.js?v=6.3"></script>
+    <script type="module" src="/admin/admin.js?v=6.4"></script>
 </body>
 </html>
