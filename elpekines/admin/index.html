@@ -298,6 +298,7 @@
 
             <div class="tabs-bar" role="tablist">
                 <button type="button" class="tab-btn active" data-admin-tab="inventoryTab"><i class="fa-solid fa-boxes-stacked"></i> Inventario Pet Shop</button>
+                <button type="button" class="tab-btn" data-admin-tab="aiTab"><i class="fa-solid fa-wand-magic-sparkles" style="color:var(--gold);"></i> Asistente IA</button>
                 <button type="button" class="tab-btn" data-admin-tab="movementsTab"><i class="fa-solid fa-clock-rotate-left"></i> Historial de Movimientos</button>
                 <button type="button" class="tab-btn" data-admin-tab="settingsTab"><i class="fa-solid fa-sliders"></i> Aviso y Fotos (Cloudinary)</button>
                 <button type="button" id="tabBtnStaff" class="tab-btn hidden" data-admin-tab="staffTab"><i class="fa-solid fa-users"></i> Equipo / Accesos</button>
@@ -336,8 +337,8 @@
                             </select>
                         </div>
                         <div class="toolbar-group">
-                            <button type="button" id="btnSeedInitial" class="btn btn-outline btn-sm" title="Carga los 10 productos Royal Canin del sitio si aún no están en Firestore">
-                                <i class="fa-solid fa-cloud-arrow-up"></i> Cargar 10 Royal Canin
+                            <button type="button" id="btnSeedInitial" class="btn btn-outline btn-sm" title="Carga automáticamente los productos nuevos del catálogo base que aún no estén en Firestore">
+                                <i class="fa-solid fa-cloud-arrow-up"></i> Sincronizar Catálogo Base (25)
                             </button>
                             <button type="button" id="btnImportCsv" class="btn btn-outline btn-sm">
                                 <i class="fa-solid fa-file-import"></i> Importar CSV
@@ -366,6 +367,51 @@
                                 <tr><td colspan="7" style="text-align:center; padding:32px; color:var(--muted);">Cargando inventario desde Firebase...</td></tr>
                             </tbody>
                         </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB IA: ASISTENTE INTELIGENTE DE INVENTARIO -->
+            <section id="aiTab" class="hidden">
+                <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 360px), 1fr)); gap:22px; margin-bottom:22px;">
+                    <!-- 1. Registro por Texto o Voz -->
+                    <div class="panel-card" style="margin-bottom:0;">
+                        <h2 style="font-size:1.38rem; margin-bottom:6px;"><i class="fa-solid fa-microphone-lines" style="color:var(--gold); margin-right:6px;"></i> Ventas y Stock por Voz o Texto</h2>
+                        <p style="font-size:0.84rem; color:var(--muted); margin-bottom:14px;">Escribe o dicta lo que vendiste en caja (SumUp) o lo que llegó. La IA identifica los productos y tú confirmas en 1 clic.</p>
+                        <div class="form-group">
+                            <textarea id="aiNaturalInput" rows="3" maxlength="1000" class="input-ctrl" placeholder="Ej: Vendí 2 cremitos atún, 1 shampoo hydra whitening y 1 urinary gato"></textarea>
+                        </div>
+                        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px;">
+                            <button type="button" id="btnAiVoice" class="btn btn-outline btn-sm"><i class="fa-solid fa-microphone"></i> <span id="voiceBtnText">Dictar por voz</span></button>
+                            <button type="button" id="btnAiParseText" class="btn btn-gold btn-sm"><i class="fa-solid fa-wand-magic-sparkles"></i> Interpretar con IA</button>
+                        </div>
+                        <div id="aiNaturalResult" class="hidden"></div>
+                    </div>
+
+                    <!-- 2. Foto de Factura / Guía -->
+                    <div class="panel-card" style="margin-bottom:0;">
+                        <h2 style="font-size:1.38rem; margin-bottom:6px;"><i class="fa-solid fa-file-invoice" style="color:var(--gold); margin-right:6px;"></i> Reponer desde Foto de Factura / Guía</h2>
+                        <p style="font-size:0.84rem; color:var(--muted); margin-bottom:14px;">Saca foto a la factura o guía de despacho del proveedor. La IA extrae cantidades y las cruza con tu inventario.</p>
+                        <input type="file" id="aiInvoiceFile" accept="image/*" class="hidden">
+                        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:14px;">
+                            <button type="button" id="btnAiScanInvoice" class="btn btn-primary btn-sm"><i class="fa-solid fa-camera"></i> Subir foto de factura / guía</button>
+                            <span id="aiInvoiceStatus" style="font-size:0.8rem; color:var(--muted);"></span>
+                        </div>
+                        <div id="aiInvoiceResult" class="hidden"></div>
+                    </div>
+                </div>
+
+                <!-- 3. Sugerencias Inteligentes de Reposición -->
+                <div class="panel-card">
+                    <div class="toolbar" style="margin-bottom:12px;">
+                        <div>
+                            <h2 style="font-size:1.38rem; margin-bottom:4px;"><i class="fa-solid fa-chart-line" style="color:var(--gold); margin-right:6px;"></i> Sugerencia Inteligente de Compras</h2>
+                            <p style="font-size:0.84rem; color:var(--muted);">Analiza tu stock actual y el historial de ventas para sugerir qué pedirle a tus proveedores.</p>
+                        </div>
+                        <button type="button" id="btnAiInsights" class="btn btn-gold btn-sm"><i class="fa-solid fa-sparkles fa-wand-magic-sparkles"></i> Analizar Inventario con IA</button>
+                    </div>
+                    <div id="aiInsightsResult" style="font-size:0.88rem; color:var(--muted);">
+                        Presiona <strong>«Analizar Inventario con IA»</strong> para generar tu reporte de reposición y borrador de pedido para WhatsApp.
                     </div>
                 </div>
             </section>
@@ -587,6 +633,10 @@
                                 <button type="button" id="btnUploadProductPhoto" class="btn btn-primary btn-sm">
                                     <i class="fa-solid fa-camera"></i> Subir foto desde celular / PC
                                 </button>
+                                <button type="button" id="btnAiFillProduct" class="btn btn-gold btn-sm" title="Saca o sube una foto del envase y la IA rellena la ficha automáticamente">
+                                    <i class="fa-solid fa-wand-magic-sparkles"></i> Auto-rellenar con IA
+                                </button>
+                                <input type="file" id="aiProductPhotoFile" accept="image/*" class="hidden">
                                 <span id="photoUploadStatus" style="font-size:0.78rem; color:var(--muted);"></span>
                             </div>
                             <small style="display:block; color:var(--muted); margin-top:6px; font-size:0.74rem;">Se optimiza automáticamente para cargar rápido en celular. También puedes pegar una URL o ruta abajo:</small>
@@ -623,7 +673,7 @@
 
     <div id="toast"><i class="fa-solid fa-circle-check"></i> <span id="toastMsg">Listo</span></div>
 
-    <script src="/scripts/catalog-data.js?v=1.1"></script>
-    <script type="module" src="/admin/admin.js?v=6.2"></script>
+    <script src="/scripts/catalog-data.js?v=1.2"></script>
+    <script type="module" src="/admin/admin.js?v=6.3"></script>
 </body>
 </html>

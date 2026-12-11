@@ -671,7 +671,7 @@ async function deleteProduct(id) {
 async function seedInitialCatalog() {
     const initial = Array.isArray(window.ELPEKINES_CATALOG) ? window.ELPEKINES_CATALOG : [];
     if (!initial.length) { showToast('No se encontró el catálogo base.', true); return; }
-    if (!confirm(`Se subirán los productos faltantes de los ${initial.length} Royal Canin base a Firestore (con stock inicial 5 uds para que luego ajustes tus existencias reales). ¿Continuar?`)) return;
+    if (!confirm(`Se subirán los productos nuevos del catálogo base (${initial.length} productos) que aún no existan en Firestore (sin modificar los que ya tienes editados). ¿Continuar?`)) return;
 
     let added = 0;
     try {
@@ -1032,7 +1032,7 @@ document.addEventListener('DOMContentLoaded', () => {
         btn.addEventListener('click', () => {
             const target = btn.getAttribute('data-admin-tab');
             document.querySelectorAll('[data-admin-tab]').forEach(b => b.classList.toggle('active', b === btn));
-            ['inventoryTab', 'movementsTab', 'settingsTab', 'staffTab'].forEach(id => {
+            ['inventoryTab', 'aiTab', 'movementsTab', 'settingsTab', 'staffTab'].forEach(id => {
                 if ($(id)) $(id).classList.toggle('hidden', id !== target);
             });
         });
@@ -1065,5 +1065,383 @@ document.addEventListener('DOMContentLoaded', () => {
     });
     $('prodImage').addEventListener('input', (e) => updateProductPreviewImg(e.target.value));
 
+    // Asistente IA
+    if ($('btnAiFillProduct')) $('btnAiFillProduct').addEventListener('click', () => $('aiProductPhotoFile').click());
+    if ($('aiProductPhotoFile')) {
+        $('aiProductPhotoFile').addEventListener('change', (e) => {
+            handleAiFillProduct(e.target.files[0]);
+            e.target.value = '';
+        });
+    }
+    if ($('btnAiVoice')) $('btnAiVoice').addEventListener('click', toggleVoiceDictation);
+    if ($('btnAiParseText')) $('btnAiParseText').addEventListener('click', handleAiParseNatural);
+    if ($('btnAiScanInvoice')) $('btnAiScanInvoice').addEventListener('click', () => $('aiInvoiceFile').click());
+    if ($('aiInvoiceFile')) {
+        $('aiInvoiceFile').addEventListener('change', (e) => {
+            handleAiScanInvoice(e.target.files[0]);
+            e.target.value = '';
+        });
+    }
+    if ($('btnAiInsights')) $('btnAiInsights').addEventListener('click', handleAiInsights);
+
     onAuthStateChanged(auth, verifyStaffAccess);
 });
+
+// ==========================================================================
+// ASISTENTE IA DE INVENTARIO (GEMINI VÍA /api/ai-inventory)
+// ==========================================================================
+function getCatalogSummaryForAi() {
+    return productsList.map(p => ({
+        id: p.id,
+        sku: p.sku,
+        title: p.title,
+        brand: p.brand,
+        format: p.format || '',
+        species: p.species,
+        category: p.category,
+        stock: Number(p.stock) || 0,
+        min_stock: Number(p.min_stock) || 2,
+        price: p.price ?? null
+    }));
+}
+
+function blobToBase64(blob) {
+    return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onloadend = () => {
+            const str = String(reader.result || '');
+            const idx = str.indexOf(',');
+            resolve(idx >= 0 ? str.slice(idx + 1) : str);
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(blob);
+    });
+}
+
+async function callAiInventoryApi(payload) {
+    if (!currentUser) throw new Error('Debes iniciar sesión primero.');
+    const idToken = await currentUser.getIdToken();
+    const res = await fetch('/api/ai-inventory', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${idToken}`
+        },
+        body: JSON.stringify(payload)
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+        throw new Error(data.error || `Error del servidor IA (${res.status})`);
+    }
+    return data.data;
+}
+
+// 1. Auto-rellenar ficha de producto desde foto
+async function handleAiFillProduct(file) {
+    if (!file) return;
+    const statusEl = $('photoUploadStatus');
+    const btn = $('btnAiFillProduct');
+    if (statusEl) statusEl.textContent = 'Analizando envase con IA...';
+    if (btn) btn.disabled = true;
+
+    try {
+        const compressed = await compressImageBeforeUpload(file, 1200, 0.85);
+        const imageBase64 = await blobToBase64(compressed);
+
+        // Si Cloudinary está configurado, subimos también la foto en paralelo
+        const uploadTask = (cloudinaryConfig.cloudName && cloudinaryConfig.uploadPreset)
+            ? handleProductPhotoUpload(file).catch(() => {})
+            : Promise.resolve();
+
+        const aiData = await callAiInventoryApi({
+            action: 'analyze_product_image',
+            imageBase64,
+            mimeType: compressed.type || 'image/webp'
+        });
+
+        await uploadTask;
+
+        if (aiData.title) $('prodTitle').value = aiData.title;
+        if (aiData.brand) $('prodBrand').value = aiData.brand;
+        if (aiData.line) $('prodLine').value = aiData.line;
+        if (aiData.species && ['perros', 'gatos', 'ambos'].includes(aiData.species)) $('prodSpecies').value = aiData.species;
+        if (aiData.category && CATEGORY_LABELS[aiData.category]) $('prodCategory').value = aiData.category;
+        if (aiData.format) $('prodFormat').value = aiData.format;
+        if (aiData.stage) $('prodStage').value = aiData.stage;
+        if (aiData.suggested_sku && !$('prodSku').value.trim()) $('prodSku').value = aiData.suggested_sku;
+        if (aiData.short_desc) $('prodDesc').value = aiData.short_desc;
+        if (aiData.note) $('prodNote').value = aiData.note;
+        if (typeof aiData.vet_recommended === 'boolean') $('prodVet').checked = aiData.vet_recommended;
+        if (typeof aiData.requires_prescription === 'boolean') $('prodRx').checked = aiData.requires_prescription;
+
+        if (statusEl) statusEl.textContent = 'Ficha rellenada por IA';
+        showToast('¡Ficha completada con IA! Revisa precio CLP y stock antes de guardar.');
+    } catch (err) {
+        console.error('Error IA producto:', err);
+        if (statusEl) statusEl.textContent = '';
+        showToast(err.message || 'No se pudo analizar la foto con IA.', true);
+    } finally {
+        if (btn) btn.disabled = false;
+    }
+}
+
+// 2. Dictado por voz (es-CL) + registro por lenguaje natural
+let activeRecognition = null;
+function toggleVoiceDictation() {
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRec) {
+        showToast('Tu navegador no soporta dictado por voz. Puedes escribirlo directo.', true);
+        return;
+    }
+    if (activeRecognition) {
+        activeRecognition.stop();
+        return;
+    }
+    const rec = new SpeechRec();
+    rec.lang = 'es-CL';
+    rec.interimResults = false;
+    rec.maxAlternatives = 1;
+    activeRecognition = rec;
+    $('voiceBtnText').textContent = 'Escuchando...';
+
+    rec.onresult = (event) => {
+        const transcript = event.results[0][0].transcript;
+        const input = $('aiNaturalInput');
+        input.value = input.value ? `${input.value.trim()} ${transcript}` : transcript;
+        showToast('Voz transcrita. Presiona "Interpretar con IA".');
+    };
+    rec.onerror = () => showToast('No se pudo capturar el audio.', true);
+    rec.onend = () => {
+        activeRecognition = null;
+        $('voiceBtnText').textContent = 'Dictar por voz';
+    };
+    rec.start();
+}
+
+async function handleAiParseNatural() {
+    const text = ($('aiNaturalInput').value || '').trim();
+    const box = $('aiNaturalResult');
+    const btn = $('btnAiParseText');
+    if (text.length < 3) {
+        showToast('Escribe o dicta primero qué vendiste o repusiste.', true);
+        return;
+    }
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Analizando...';
+
+    try {
+        const res = await callAiInventoryApi({
+            action: 'parse_natural_movement',
+            text,
+            catalog: getCatalogSummaryForAi()
+        });
+        const moves = Array.isArray(res.movements) ? res.movements : [];
+        const unmatched = Array.isArray(res.unmatched) ? res.unmatched : [];
+
+        box.classList.remove('hidden');
+        if (!moves.length) {
+            box.innerHTML = `<div class="setup-box">No encontré productos coincidentes en tu inventario.${unmatched.length ? `<br>No reconocidos: <strong>${esc(unmatched.join(', '))}</strong>` : ''}</div>`;
+            return;
+        }
+
+        box.innerHTML = `
+            <div style="border:1px solid var(--border); border-radius:12px; padding:12px; background:#FAF9F7;">
+                <strong style="display:block; font-size:0.82rem; margin-bottom:8px;">Confirma los movimientos detectados:</strong>
+                ${moves.map((m, i) => `
+                    <label style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:8px 0; border-bottom:1px solid var(--border); font-size:0.82rem;">
+                        <span style="display:flex; align-items:center; gap:8px;">
+                            <input type="checkbox" data-ai-move-check="${i}" checked>
+                            <span><strong>${esc(m.title)}</strong><br><small style="color:var(--muted);">${m.type === 'sale_pos' ? 'Venta presencial' : 'Reposición'}</small></span>
+                        </span>
+                        <span class="pill ${m.delta < 0 ? 'pill-danger' : 'pill-ok'}">${m.delta > 0 ? '+' : ''}${m.delta} uds</span>
+                    </label>
+                `).join('')}
+                ${unmatched.length ? `<p style="font-size:0.76rem; color:var(--warn); margin-top:8px;">No encontrados: ${esc(unmatched.join(', '))}</p>` : ''}
+                <button type="button" id="btnApplyAiMoves" class="btn btn-primary btn-sm" style="width:100%; margin-top:10px;">
+                    <i class="fa-solid fa-check"></i> Confirmar y actualizar stock en Firebase
+                </button>
+            </div>
+        `;
+
+        $('btnApplyAiMoves').addEventListener('click', async () => {
+            const selected = moves.filter((_, i) => {
+                const cb = box.querySelector(`[data-ai-move-check="${i}"]`);
+                return cb && cb.checked;
+            });
+            if (!selected.length) return;
+            $('btnApplyAiMoves').disabled = true;
+            let okCount = 0;
+            for (const m of selected) {
+                const delta = parseInt(m.delta, 10);
+                if (!m.productId || !Number.isInteger(delta) || delta === 0) continue;
+                await adjustStockAtomic(m.productId, delta, m.type === 'restock' ? 'restock' : 'sale_pos', m.reason || 'Movimiento por Asistente IA');
+                okCount++;
+            }
+            if (okCount > 0) {
+                $('aiNaturalInput').value = '';
+                box.classList.add('hidden');
+                showToast(`¡Listo! ${okCount} movimiento(s) aplicados al inventario.`);
+            }
+        });
+    } catch (err) {
+        showToast(err.message || 'Error interpretando texto con IA.', true);
+    } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fa-solid fa-wand-magic-sparkles"></i> Interpretar con IA';
+    }
+}
+
+// 3. Reposición desde foto de factura / guía
+async function handleAiScanInvoice(file) {
+    if (!file) return;
+    const statusEl = $('aiInvoiceStatus');
+    const box = $('aiInvoiceResult');
+    const btn = $('btnAiScanInvoice');
+    statusEl.textContent = 'Leyendo factura con IA...';
+    btn.disabled = true;
+
+    try {
+        const compressed = await compressImageBeforeUpload(file, 1600, 0.88);
+        const imageBase64 = await blobToBase64(compressed);
+        const res = await callAiInventoryApi({
+            action: 'parse_invoice_image',
+            imageBase64,
+            mimeType: compressed.type || 'image/webp',
+            catalog: getCatalogSummaryForAi()
+        });
+
+        const items = Array.isArray(res.items) ? res.items : [];
+        box.classList.remove('hidden');
+        statusEl.textContent = res.supplier ? `Proveedor: ${res.supplier}` : 'Factura leída';
+
+        if (!items.length) {
+            box.innerHTML = '<div class="setup-box">No se detectaron líneas de productos legibles en la imagen. Intenta con una foto más nítida y con buena luz.</div>';
+            return;
+        }
+
+        const optionsHtml = (selectedId) =>
+            '<option value="">-- Ignorar / Producto nuevo --</option>' +
+            productsList.map(p => `<option value="${esc(p.id)}" ${p.id === selectedId ? 'selected' : ''}>${esc(p.title)} (${esc(p.sku)})</option>`).join('');
+
+        box.innerHTML = `
+            <div style="border:1px solid var(--border); border-radius:12px; padding:12px; background:#FAF9F7;">
+                <strong style="display:block; font-size:0.82rem; margin-bottom:8px;">
+                    ${esc(res.supplier || 'Factura / Guía')} ${res.document_ref ? `· Doc #${esc(res.document_ref)}` : ''}
+                </strong>
+                ${items.map((it, i) => `
+                    <div style="padding:8px 0; border-bottom:1px solid var(--border); display:flex; flex-direction:column; gap:6px; font-size:0.8rem;">
+                        <div style="display:flex; justify-content:space-between; gap:8px;">
+                            <label style="display:flex; align-items:center; gap:6px; font-weight:600;">
+                                <input type="checkbox" data-inv-check="${i}" ${it.matched_product_id ? 'checked' : ''}>
+                                ${esc(it.raw_name)}
+                            </label>
+                            <input type="number" min="1" max="10000" value="${parseInt(it.quantity, 10) || 1}" data-inv-qty="${i}" class="input-ctrl" style="width:74px; padding:4px 8px;">
+                        </div>
+                        <select data-inv-prod="${i}" class="input-ctrl" style="padding:6px 10px; font-size:0.78rem;">
+                            ${optionsHtml(it.matched_product_id)}
+                        </select>
+                    </div>
+                `).join('')}
+                <button type="button" id="btnApplyInvoiceStock" class="btn btn-restock" style="width:100%; margin-top:10px; padding:10px;">
+                    <i class="fa-solid fa-boxes-packing"></i> Aplicar +Stock a seleccionados
+                </button>
+            </div>
+        `;
+
+        $('btnApplyInvoiceStock').addEventListener('click', async () => {
+            $('btnApplyInvoiceStock').disabled = true;
+            let okCount = 0;
+            const refLabel = `Factura/Guía ${res.supplier || ''} ${res.document_ref || ''}`.trim() || 'Ingreso por factura IA';
+            for (let i = 0; i < items.length; i++) {
+                const cb = box.querySelector(`[data-inv-check="${i}"]`);
+                const sel = box.querySelector(`[data-inv-prod="${i}"]`);
+                const qtyEl = box.querySelector(`[data-inv-qty="${i}"]`);
+                const productId = sel ? sel.value : '';
+                const qty = parseInt(qtyEl ? qtyEl.value : '0', 10);
+                if (cb && cb.checked && productId && Number.isInteger(qty) && qty > 0) {
+                    await adjustStockAtomic(productId, qty, 'restock', refLabel);
+                    okCount++;
+                }
+            }
+            if (okCount > 0) {
+                box.classList.add('hidden');
+                statusEl.textContent = '';
+                showToast(`¡Reposición aplicada a ${okCount} producto(s)!`);
+            } else {
+                $('btnApplyInvoiceStock').disabled = false;
+                showToast('Selecciona al menos 1 producto vinculado del catálogo.', true);
+            }
+        });
+    } catch (err) {
+        statusEl.textContent = '';
+        showToast(err.message || 'No se pudo leer la factura con IA.', true);
+    } finally {
+        btn.disabled = false;
+    }
+}
+
+// 4. Sugerencias inteligentes de compra
+async function handleAiInsights() {
+    const box = $('aiInsightsResult');
+    const btn = $('btnAiInsights');
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Analizando...';
+
+    try {
+        const res = await callAiInventoryApi({
+            action: 'restock_insights',
+            catalog: getCatalogSummaryForAi(),
+            movements: movementsList.slice(0, 60).map(m => ({
+                sku: m.sku,
+                title: m.productTitle,
+                type: m.type,
+                delta: m.delta
+            }))
+        });
+
+        const orders = Array.isArray(res.urgent_orders) ? res.urgent_orders : [];
+        const prioClass = (p) => p === 'urgente' ? 'pill-danger' : (p === 'pronto' ? 'pill-warn' : 'pill-muted');
+
+        box.innerHTML = `
+            <p style="color:var(--ink); font-weight:500; margin-bottom:14px;">${esc(res.summary || '')}</p>
+            ${orders.length ? `
+                <div class="table-wrap" style="margin-bottom:16px;">
+                    <table>
+                        <thead>
+                            <tr><th>Producto</th><th>Stock actual</th><th>Pedir sugerido</th><th>Prioridad</th><th>Motivo</th></tr>
+                        </thead>
+                        <tbody>
+                            ${orders.map(o => `
+                                <tr>
+                                    <td><strong>${esc(o.title)}</strong><br><small style="color:var(--muted);">${esc(o.brand || '')}</small></td>
+                                    <td>${o.current_stock} uds</td>
+                                    <td><strong>+${o.suggested_order_qty} uds</strong></td>
+                                    <td><span class="pill ${prioClass(o.priority)}">${esc(o.priority)}</span></td>
+                                    <td><small>${esc(o.reason || '')}</small></td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            ` : '<p style="margin-bottom:14px;">Tu stock está saludable; no se detectan compras urgentes por ahora.</p>'}
+            ${res.whatsapp_supplier_draft ? `
+                <div style="background:var(--softwhite); border:1px solid var(--border); border-radius:12px; padding:14px;">
+                    <label style="display:block; font-size:0.74rem; font-weight:700; text-transform:uppercase; margin-bottom:6px;">Borrador listo para enviar a tu proveedor por WhatsApp:</label>
+                    <textarea id="aiWaDraft" rows="4" class="input-ctrl" style="background:#fff; margin-bottom:8px;">${esc(res.whatsapp_supplier_draft)}</textarea>
+                    <button type="button" id="btnCopyWaDraft" class="btn btn-primary btn-sm"><i class="fa-regular fa-copy"></i> Copiar mensaje de pedido</button>
+                </div>
+            ` : ''}
+        `;
+
+        if ($('btnCopyWaDraft')) {
+            $('btnCopyWaDraft').addEventListener('click', () => {
+                navigator.clipboard.writeText($('aiWaDraft').value).then(() => showToast('Mensaje de pedido copiado.'));
+            });
+        }
+    } catch (err) {
+        showToast(err.message || 'Error al analizar el inventario.', true);
+    } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fa-solid fa-wand-magic-sparkles"></i> Analizar Inventario con IA';
+    }
+}

@@ -40,7 +40,7 @@
     function applyFilters() {
         const q = state.q.toLowerCase();
         let list = allProducts.filter(p => {
-            if (state.species && (p.species || '').toLowerCase() !== state.species) return false;
+            if (state.species && (p.species || '').toLowerCase() !== state.species && (p.species || '').toLowerCase() !== 'ambos') return false;
             if (state.category && (p.category || '').toLowerCase() !== state.category) return false;
             if (state.brand && (p.brand || '') !== state.brand) return false;
             const price = effectivePrice(p);
